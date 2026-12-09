@@ -1,0 +1,68 @@
+![Impostor](img/og.png)
+
+# Impostor
+
+Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowanie dla 3–12 osób, by Lisek & Gemini.
+
+**Graj: https://f0rxen999.github.io/Impostor/**
+
+## Tryby
+
+- **Online.** Tworzysz pokój, wysyłasz link, czteroliterowy kod albo QR. Każdy gra na swoim telefonie. Skojarzenia mówicie na głos (przy stole, na Discordzie) albo wpisujecie po kolei w grze.
+- **Na jednym telefonie.** Telefon krąży, każdy podgląda swoją kartę. Działa też bez internetu, jeśli strona była już raz otwarta.
+
+## Co jest w środku
+
+- Ponad 900 haseł w 18 kategoriach i własne hasła.
+- 1–3 impostorów, podpowiedź słowna, emoji albo żadna.
+- Tryb w ciemno: impostor dostaje inne hasło i nie wie, że to on.
+- Dzikie karty: Snajper, Błazen, Niemowa, Adwokat, Detektyw, Burmistrz.
+- Tajne głosowanie, ostatnia szansa dla złapanego impostora, punkty między rundami.
+- Czat, reakcje, powrót na swoje miejsce po zerwaniu połączenia lub odświeżeniu strony.
+
+## Jak działa online bez serwera
+
+Strona to same statyczne pliki. Grę prowadzi przeglądarka gospodarza (`js/room.js`), a wiadomości przekazują publiczne brokery MQTT przez WebSocket. Gospodarz nasłuchuje na trzech naraz, gracz łączy się przez ten, który odpowie pierwszy.
+
+Każdy gracz ustala z gospodarzem osobny klucz (ECDH + AES-GCM) i dostaje tylko to, co wolno mu widzieć, więc roli nie da się podejrzeć ani w sieci, ani w konsoli przeglądarki. Wyjątek: gospodarz ma w swojej przeglądarce całą grę, więc technicznie mógłby oszukiwać.
+
+Ograniczenia:
+
+- Pokój żyje, dopóki gospodarz ma otwartą grę. Gdy zablokuje telefon, reszta czeka, aż wróci.
+- Publiczne brokery są darmowe i bez gwarancji. Własny wpiszesz w `js/config.js`.
+
+## Dodawanie haseł
+
+Otwórz `js/words.js` i dopisz linię w wybranej kategorii:
+
+```
+Hasło | podpowiedź | emoji
+```
+
+Podpowiedź i emoji widzi impostor, więc mają naprowadzać, a nie zdradzać. `npm test` wyłapie powtórki i braki.
+
+## Rozwijanie
+
+Nie ma budowania: edytujesz pliki i odświeżasz stronę.
+
+```
+npm install          # tylko do testów
+npm start            # http://localhost:8080
+npm test             # zasady, pokój, sieć
+npm run test:e2e     # cztery przeglądarki grają całą grę (raz wcześniej: npx playwright install chromium)
+```
+
+| Plik | Co robi |
+| --- | --- |
+| `js/engine.js` | zasady: losowanie, role, głosy, punkty |
+| `js/room.js` | pokój online po stronie gospodarza |
+| `js/net.js`, `js/mqtt.js` | połączenia i szyfrowanie |
+| `js/session.js` | łączy pokój z siecią |
+| `js/online.js`, `js/solo.js`, `js/home.js` | ekrany |
+| `js/art.js` | postacie i owce, rysowane w SVG |
+
+Dodając nowy plik, dopisz go też do listy w `sw.js`, inaczej nie będzie go w wersji bez internetu.
+
+## Cudze klocki
+
+[Preact](https://preactjs.com) (MIT) z [htm](https://github.com/developit/htm) (Apache-2.0), [uqr](https://github.com/unjs/uqr) (MIT), ikony [Lucide](https://lucide.dev) (ISC), fonty Rammetto One i Gabarito (OFL 1.1).

@@ -1,0 +1,199 @@
+// Cztery osobne przeglądarki grają pełną grę przez prawdziwy broker MQTT.
+// npm run test:e2e            (CHROMIUM=/ścieżka, SHOTS=katalog na zrzuty)
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { serve } from '../../tools/serve.mjs';
+import { startBroker } from '../broker.mjs';
+
+const PORT = 9310;
+const URL_ = `http://localhost:${PORT}/`;
+const shots = process.env.SHOTS;
+if (shots) mkdirSync(shots, { recursive: true });
+
+const server = await serve(PORT);
+const broker = await startBroker(0);
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const errors = [];
+let n = 0;
+
+async function device(name, size = { width: 390, height: 800 }) {
+  const ctx = await browser.newContext({ viewport: size });
+  await ctx.addInitScript((url) => { globalThis.IMPOSTOR_BROKERS = [{ url: 'ws://127.0.0.1:1' }, { url }]; }, broker.url);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15_000);
+  page.on('pageerror', (e) => errors.push(`${name}: ${e}`));
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_|WebSocket/.test(m.text())) errors.push(`${name}: ${m.text()}`); });
+  page.who = name;
+  return page;
+}
+const shot = async (page, name) => { if (!shots) return; await page.waitForTimeout(700); await page.screenshot({ path: `${shots}/${String(n++).padStart(2, '0')}-${name}.png` }); };
+const btn = (p, name) => p.getByRole('button', { name });
+const step = (t) => console.log(`- ${t}`);
+
+async function join(page, code) {
+  await page.goto(`${URL_}#${code}`);
+  assert.equal(await page.locator('.code-input').inputValue(), code);
+  await page.getByLabel('Nick').fill(page.who);
+  await btn(page, 'Wchodzę').click();
+  await page.locator('.lobby').waitFor();
+}
+
+/** Odczytuje kartę tak jak człowiek: klika i patrzy. */
+async function readCard(page) {
+  await page.locator('.deal .card').click();
+  const word = await page.locator('.card-word').innerText();
+  const label = await page.locator('.card-label').innerText();
+  return { page, word, imp: label.includes('Jesteś') };
+}
+
+try {
+  step('gospodarz tworzy pokój, reszta wchodzi linkiem');
+  const host = await device('Lisek', { width: 1280, height: 800 });
+  await host.goto(URL_);
+  await shot(host, 'home-desktop');
+  await btn(host, 'Stwórz pokój').click();
+  await host.getByLabel('Nick').fill('Lisek');
+  await btn(host, 'Stwórz pokój').click();
+  const code = (await host.locator('.code').innerText()).trim();
+  assert.match(code, /^[A-Z]{4}$/);
+  assert.ok(await host.locator('.actions .btn').isDisabled(), 'start przed czasem');
+  const ala = await device('Ala');
+  const ola = await device('Ola');
+  const kuba = await device('Kuba');
+  for (const p of [ala, ola, kuba]) await join(p, code);
+  await host.getByText('4 osoby w stadzie').waitFor();
+  const all = [host, ala, ola, kuba];
+
+  step('czat i reakcje w lobby');
+  await btn(ala, 'Czat').click();
+  await ala.getByLabel('Wiadomość').fill('<img src=x onerror=alert(1)> siema');
+  await ala.getByLabel('Wiadomość').press('Enter');
+  await host.getByText('<img src=x onerror=alert(1)> siema').waitFor();
+  await shot(ala, 'chat');
+  await btn(ala, 'Zamknij czat').click();
+
+  step('zasady: skojarzenia pisane, jedna kolejka');
+  await host.getByRole('button', { name: 'Zmień', exact: true }).click();
+  await host.locator('.seg span', { hasText: 'Pisane' }).click();
+  await host.locator('fieldset', { hasText: 'Ile kolejek' }).locator('span', { hasText: /^1$/ }).click();
+  await shot(host, 'rules-desktop');
+  await btn(host, 'Gotowe').click();
+  await ala.getByText('skojarzenia pisane', { exact: false }).waitFor();
+  await shot(host, 'lobby-desktop');
+  await shot(ala, 'lobby');
+
+  step('rozdanie: trzy takie same hasła i jeden impostor');
+  await btn(host, 'Rozdaj karty').click();
+  const cards = [];
+  for (const p of all) cards.push(await readCard(p));
+  const imp = cards.find((c) => c.imp);
+  const crew = cards.filter((c) => !c.imp);
+  assert.equal(crew.length, 3);
+  assert.equal(new Set(crew.map((c) => c.word)).size, 1);
+  await shot(crew.find((c) => c.page !== host).page, 'card-word');
+  if (imp.page !== host) await shot(imp.page, 'card-imp');
+  for (const p of all) await btn(p, 'Zapamiętane').click();
+
+  step('skojarzenia po kolei, hasło zablokowane, jeden odświeża stronę');
+  for (let i = 0; i < 4; i++) {
+    const now = await Promise.any(all.map(async (p) => { await p.getByLabel('Twoje skojarzenie').waitFor(); return p; }));
+    const card = cards.find((c) => c.page === now);
+    if (!card.imp && i < 3) {
+      await now.getByLabel('Twoje skojarzenie').fill(card.word);
+      await now.getByLabel('Twoje skojarzenie').press('Enter');
+      await now.getByText('To zdradza hasło').first().waitFor();
+    }
+    if (i === 1) { await now.reload(); await now.getByLabel('Twoje skojarzenie').waitFor(); }
+    if (i === 2) await shot(now, 'clue-mine');
+    await now.getByLabel('Twoje skojarzenie').fill(`trop ${i + 1}`);
+    await now.getByLabel('Twoje skojarzenie').press('Enter');
+    await now.getByLabel('Twoje skojarzenie').waitFor({ state: 'detached' });
+  }
+
+  step('dyskusja; gospodarz przeładowuje stronę w środku rundy');
+  await ala.locator('.bigtime').waitFor();
+  await shot(ala, 'talk-text');
+  await shot(host, 'talk-desktop');
+  await host.reload();
+  await host.locator('.bigtime').waitFor();
+  await ala.getByLabel('Wiadomość').waitFor();
+  await ala.waitForFunction(() => !document.querySelector('.lost'), null, { timeout: 30_000 });
+  await ola.waitForFunction(() => !document.querySelector('.lost'), null, { timeout: 30_000 });
+  await host.waitForFunction(() => !document.querySelector('.order .away'), null, { timeout: 30_000 });
+  for (const p of [ala, ola, kuba]) await btn(p, /Głosujmy już/).click();
+
+  step('głosowanie na impostora i ostatnia szansa');
+  for (const { page } of crew) {
+    await page.locator('.pick', { hasText: imp.page.who }).click();
+    if (page !== host && page === crew.at(-1).page) await shot(page, 'vote');
+    await btn(page, /^Głosuję/).click();
+  }
+  await btn(imp.page, 'Wstrzymuję się').click();
+  await imp.page.getByLabel('Twój strzał').waitFor();
+  await shot(imp.page, 'guess');
+  await imp.page.getByLabel('Twój strzał').fill(crew[0].word.toLowerCase());
+  await btn(imp.page, 'Zgaduję').click();
+  await ala.getByText('Lis się wywinął').waitFor();
+  await ala.waitForTimeout(1800);
+  await shot(ala, 'result-steal');
+  await shot(host, 'result-desktop');
+  assert.equal(await ala.locator('.board li', { hasText: imp.page.who }).locator('b').innerText(), '2');
+
+  step('druga runda na głos: wyrzucają niewinnego');
+  await btn(host, 'Wróć do lobby').click();
+  await host.getByRole('button', { name: 'Zmień', exact: true }).click();
+  await host.locator('.seg span', { hasText: 'Na głos' }).click();
+  await host.getByText('Dzikie karty', { exact: true }).click();
+  await btn(host, 'Gotowe').click();
+  await btn(host, 'Rozdaj karty').click();
+  const second = [];
+  for (const p of all) second.push(await readCard(p));
+  for (const p of all) await btn(p, 'Zapamiętane').click();
+  await ala.locator('.bigtime').waitFor();
+  await shot(ala, 'talk-voice');
+  await btn(ala, 'Moja karta').click();
+  await ala.locator('dialog .card').click();
+  await shot(ala, 'peek');
+  await btn(ala, 'Zamknij').last().click();
+  await host.getByText('Opcje gospodarza').click();
+  await btn(host, 'Głosowanie teraz').click();
+  const victim = second.find((c) => !c.imp && c.page !== host).page;
+  for (const p of all) { if (p === victim) await btn(p, 'Wstrzymuję się').click(); else { await p.locator('.pick', { hasText: victim.who }).click(); await btn(p, /^Głosuję/).click(); } }
+  await ala.getByText(/Zły trop|Błazen was ograł/).waitFor();
+  await ala.waitForTimeout(1800);
+  await shot(ala, 'result-lose');
+
+  step('spóźniony widz, wyrzucenie, wyjście, zamknięcie pokoju');
+  await btn(host, 'Następna runda').click();
+  const late = await device('Spóźniony');
+  await late.goto(`${URL_}#${code}`);
+  await late.getByLabel('Nick').fill('Spóźniony');
+  await btn(late, 'Wchodzę').click();
+  await late.getByText('Oglądasz').waitFor();
+  await shot(late, 'watching');
+  await host.getByText('Opcje gospodarza').click();
+  await btn(host, 'Przerwij rundę').click();
+  await host.locator('dialog').getByRole('button', { name: 'Przerwij' }).click();
+  await btn(host, 'Usuń gracza Spóźniony').click();
+  await host.locator('dialog').getByRole('button', { name: 'Usuń' }).click();
+  await late.getByText('Wypadasz z pokoju').waitFor();
+  await btn(kuba, 'Wyjdź').click();
+  await kuba.locator('dialog').getByRole('button', { name: 'Wyjdź' }).click();
+  await host.getByText('3 osoby w stadzie').waitFor();
+  await btn(host, 'Wyjdź').click();
+  await btn(host, 'Zamknij pokój').click();
+  await ala.getByText('Pokój zamknięty').waitFor();
+
+  assert.deepEqual(errors, []);
+  console.log('OK: cała gra online działa');
+} catch (e) {
+  console.error(e);
+  if (errors.length) console.error('Błędy w przeglądarce:', errors);
+  if (shots) for (const [i, c] of browser.contexts().entries()) await c.pages()[0].screenshot({ path: `${shots}/fail-${i}.png` });
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  broker.stop();
+  server.close();
+}
