@@ -241,7 +241,9 @@ input:focus-visible + .switch, .seg input:focus-visible + span { outline: 2px so
 .lobby .who svg { color: var(--sun); }
 .lobby small { color: var(--mist); font-size: .9rem; min-height: 1.3em; }
 .lobby button { border-radius: 50%; transition: transform .2s var(--out); } .lobby button:active:not(:disabled) { transform: scale(.94); }
-.away { opacity: .42; }
+/* Rozłączony: postać przygaszona, ale podpis da się przeczytać. */
+.away > :not(.who, small, .clues, .sr) { opacity: .42; }
+.away > :is(.who, small, .clues) { opacity: .8; }
 .empty i { width: 70px; height: 70px; margin: 7px; border-radius: 50%; border: 2px dashed #39645a; }
 .empty .who { color: var(--mist); font-weight: 480; font-size: .95rem; }
 .rules { padding: 16px 18px; border-radius: 20px; background: var(--up); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -461,3 +463,10 @@ input:focus-visible + .switch, .seg input:focus-visible + span { outline: 2px so
 @media (max-width: 360px) { .presets { grid-template-columns: 1fr; } }
 @media (max-height: 640px) { .deal .card { height: min(109vw, 64svh); } .card .face { padding: 14px 16px; gap: 8px; } .deal { padding-top: 68px; gap: 14px; } .brand { padding-top: 20px; } .mark { width: 64px; } }
 @media (max-height: 480px) and (orientation: landscape) { .scene.hero { height: 330px; } .scene.hero .flock { width: 300px; } .brand { flex-direction: row; justify-content: center; gap: 14px; } .deal .card, .sheet .card { height: 300px; } }
+
+/* Telewizor: ten sam ekran co u widza, tylko większy i z kodem QR na wierzchu. */
+html:has(.online.tv) { font-size: clamp(16px, .9vw + 6px, 26px); }
+.tv-ticket { display: flex; align-items: center; gap: 18px; width: min(560px, calc(100vw - 40px)); margin-left: calc(min(560px, 100vw - 40px) / -2); text-align: left; }
+.tv-ticket .qr { flex: none; width: min(190px, 34vw); margin: 0; border-radius: 12px; }
+.tv-ticket small { display: block; }
+.tv .lobby button { pointer-events: none; }

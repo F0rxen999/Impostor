@@ -20,7 +20,12 @@ Karp, Krewetki, Sushi
 Schabowy, Stek
 Ser żółty, Oscypek, Masło
 Czekolada, Lody, Wata cukrowa
-Ryż, Spaghetti, Owsianka`,
+Ryż, Spaghetti, Owsianka
+Pierogi, Bigos
+Chleb, Kanapka, Jajecznica
+Banan, Cytryna, Awokado
+Ogórek kiszony, Sałatka jarzynowa
+Pączek, Miód`,
   zwierzeta: `
 Pies, Wilk, Lis
 Kot, Lew
@@ -40,7 +45,12 @@ Wąż, Krokodyl, Kameleon
 Pająk, Mrówka, Biedronka
 Jeż, Kret, Bóbr, Wiewiórka
 Ośmiornica, Krab
-Papuga, Paw`,
+Papuga, Paw
+Żyrafa, Wielbłąd
+Motyl, Nietoperz
+Jeleń, Zając
+Złota rybka, Żaba
+Małpa, Szop pracz`,
   przedmioty: `
 Telefon, Laptop, Pilot
 Mikrofalówka, Toster, Czajnik
@@ -58,7 +68,11 @@ Klawiatura, Drukarka, Kalkulator
 Kostka Rubika, Szachownica
 Parasol, Okulary
 Kubek, Garnek
-Ręcznik, Dywan`,
+Ręcznik, Dywan
+Lodówka, Wentylator, Żelazko
+Klucze, Karta płatnicza, Długopis
+Zapalniczka, Gaśnica
+Choinka, Namiot`,
   miejsca: `
 Szpital, Apteka, Dentysta
 Kino, Teatr, Cyrk
@@ -75,7 +89,13 @@ Hotel, Akademik
 Bunkier, Jaskinia
 Pustynia, Wulkan, Bezludna wyspa
 Zamek, Muzeum
-Stacja paliw, Warsztat samochodowy`,
+Stacja paliw, Warsztat samochodowy
+Zoo, Plac zabaw
+Fryzjer, Piekarnia
+Winda, Balkon
+Kasyno, Wesele
+Latarnia morska, Stacja kosmiczna
+Escape room, Laboratorium`,
   zawody: `
 Lekarz, Dentysta, Weterynarz
 Policjant, Ochroniarz, Detektyw, Szpieg
@@ -92,7 +112,11 @@ Rolnik, Ogrodnik, Rybak
 Strażak, Ratownik
 Fryzjer, Tatuażysta
 Nauczyciel, Trener personalny, Psycholog
-Górnik, Kominiarz`,
+Górnik, Kominiarz
+Programista, Architekt
+Fotograf, DJ
+Krawcowa, Zegarmistrz
+Ksiądz, Sędzia piłkarski`,
   klasyka: `
 Pasterka, Opłatek
 Śmigus-dyngus, Andrzejki
@@ -108,7 +132,13 @@ Janusz, Grażyna
 Majówka, Parawaning, Grzybobranie
 Ptasie mleczko, Prince Polo, Krówka
 Maluch, Polonez
-Meblościanka, Blok z wielkiej płyty, Trzepak`,
+Meblościanka, Blok z wielkiej płyty, Trzepak
+Działka u babci, Kapcie u gości
+Disco polo, Kabaret
+Smok wawelski, Bitwa pod Grunwaldem
+Sopot, Pałac Kultury
+Januszex, Reklamówka z reklamówkami
+Teleexpress, Pan Kleks`,
   filmy: `
 Harry Potter, Władca Pierścieni
 Batman, Spider-Man, Avengers
@@ -126,7 +156,15 @@ Simpsonowie, Rick i Morty
 Ranczo, Świat według Kiepskich, Rodzinka.pl, M jak miłość
 Szczęki, Park Jurajski
 Gladiator, Rocky
-James Bond, Indiana Jones, Top Gun`,
+James Bond, Indiana Jones, Top Gun
+Titanic, Forrest Gump
+Barbie, Oppenheimer
+Kevin sam w domu, Powrót do przyszłości
+Piraci z Karaibów, Szybcy i wściekli
+Squid Game, Black Mirror
+Dzień świra, Hydrozagadka
+Znachor, 1670
+Ojciec chrzestny, Wilk z Wall Street`,
   gry: `
 Minecraft, Terraria, Roblox
 Fortnite, PUBG, Rust
@@ -146,7 +184,10 @@ Heroes III, Civilization
 Euro Truck Simulator, Farming Simulator, Need for Speed
 Saper, Pasjans
 Angry Birds, Flappy Bird, Geometry Dash, Subway Surfers
-Assassin's Creed, God of War, Tomb Raider`,
+Assassin's Creed, God of War, Tomb Raider
+Super Mario, Pokémon, The Legend of Zelda
+Diablo, Fallout, Baldur's Gate 3
+Among Us, Worms`,
   marki: `
 Coca-Cola, Pepsi, Tymbark, Kubuś
 McDonald's, KFC, Starbucks
@@ -163,7 +204,10 @@ IKEA, Castorama
 Gucci, Louis Vuitton, Rolex
 Zalando, Sinsay, CCC
 Google, Microsoft
-Wedel, Nutella`,
+Wedel, Nutella
+Rossmann, Media Expert
+Spotify, Duolingo
+Orlen, InPost`,
   geografia: `
 Warszawa, Kraków, Wrocław, Gdańsk
 Łódź, Radom
@@ -181,7 +225,9 @@ Egipt, Turcja
 Sahara, Antarktyda
 Australia, Nowa Zelandia, Madagaskar
 Kanada, Alaska, Teksas
-Trójkąt Bermudzki, Atlantyda`,
+Trójkąt Bermudzki, Atlantyda
+Wisła, Amazonka
+Wenecja, Watykan`,
   hobby: `
 Piłka nożna, Siatkówka, Koszykówka
 Tenis, Ping-pong, Padel
@@ -196,7 +242,12 @@ Karaoke, Śpiewanie pod prysznicem, Taniec
 Puzzle, Origami, Malowanie po numerach, Robienie na drutach
 Wspinaczka, Skok ze spadochronem
 Golf, Curling
-Morsowanie, Joga`,
+Morsowanie, Joga
+Fotografia, Podcasty
+Majsterkowanie, Pieczenie chleba
+Geocaching, Kolekcjonowanie znaczków
+Kibicowanie, Leżenie na kanapie
+Paintball, Cosplay`,
   sportowcy: `
 Leo Messi, Cristiano Ronaldo, Neymar
 Kylian Mbappé, Erling Haaland, Lamine Yamal
@@ -211,7 +262,13 @@ Conor McGregor, Khabib Nurmagomedov, Jan Błachowicz
 Diego Maradona, Pelé, Zinédine Zidane
 Wojciech Szczęsny, Jerzy Dudek, Jan Tomaszewski
 Arkadiusz Milik, Piotr Zieliński, Kamil Grosicki, Jakub Błaszczykowski
-Bartosz Kurek, Wilfredo Leon`,
+Bartosz Kurek, Wilfredo Leon
+Usain Bolt, Michael Phelps
+Joanna Jędrzejczyk, Mariusz Pudzianowski
+Justyna Kowalczyk, Otylia Jędrzejczak
+Anita Włodarczyk, Piotr Lisek
+Robert Lewandowski, Zbigniew Boniek
+Tiger Woods, Nikola Jokić`,
   internet: `
 Friz, Budda, Łatwogang
 Wersow, Lexy, Fagata
@@ -224,7 +281,9 @@ Nasza Klasa, Gadu-Gadu
 Marcin Najman, Wojtek Gola, Marta Linkiewicz
 Pasta, Fanatyk wędkarstwa
 Nosacz sundajski, Janusz z OLX, Chłop na Vinted
-Grupa na Facebooku, Komentarz na Pudelku`,
+Grupa na Facebooku, Komentarz na Pudelku
+Xayoo, Rezi
+Mini Majk, Blowek`,
   raperzy: `
 Taco Hemingway, Quebonafide, Mata
 Bedoes, White 2115, Kizo
@@ -237,7 +296,10 @@ Liroy, Borixon
 Sokół, Pezet, Włodi
 Białas, Solar
 Oki, Żabson, Otsochodzi
-Szpaku, Kukon, Kartky`,
+Szpaku, Kukon, Kartky
+Tede, O.S.T.R., Słoń, GrubSon
+KęKę, Miuosh
+Chivas, Fukaj, Zeamsone`,
   slang: `
 Rizz, Aura, Slay
 Cringe, Przypał
@@ -250,7 +312,11 @@ Doge, Harambe, Stonks, Rickroll
 Labubu, Dubajska czekolada, Matcha
 Sigma, NPC
 XD, Kisnąć
-Glow up, Side quest`,
+Glow up, Side quest
+Skibidi, 67
+Touch grass, Adulting
+Naura, POV
+Atencjusz, Januszowanie`,
   hardcore: `
 Nostalgia, Melancholia
 Ironia, Sarkazm, Hipokryzja
@@ -268,7 +334,10 @@ Dylemat, Kompromis, Paradoks
 Euforia, Satysfakcja
 Plagiat, Cenzura
 Prawo Murphy'ego, Brzytwa Ockhama, Efekt motyla
-Teoria spiskowa, Gaslighting, Placebo`,
+Teoria spiskowa, Gaslighting, Placebo
+Inflacja, Biurokracja
+Introwertyk, Ego, Charyzma
+Grawitacja, Nieskończoność`,
   po22: `
 Tequila, Wódka, Shot, Jägerbomb
 Beer pong, Butelka, Nigdy przenigdy, Rozbierany poker
@@ -281,7 +350,8 @@ Kac, Spacer wstydu, Izba wytrzeźwień
 Malinka, Pocałunek
 Prezerwatywa, Viagra
 Kajdanki, Bielizna
-Jacuzzi, Plaża nudystów`,
+Jacuzzi, Plaża nudystów
+Trójkąt, Nagie zdjęcie`,
 };
 
 export const PAIRS = Object.fromEntries(Object.entries(RAW).map(([id, text]) => [id, text.trim().split('\n').map((l) => l.split(',').map((w) => w.trim()))]));

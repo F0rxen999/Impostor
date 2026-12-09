@@ -25,7 +25,7 @@ export const Btn = ({ kind = 'main', icon, children, onClick, cls = '', ...rest 
   <button type="button" class=${`btn ${kind} ${cls}`} onClick=${(e) => { sfx.tap(); onClick?.(e); }} ...${rest}>${icon && html`<${Icon} n=${icon} />`}<span>${children}</span></button>`;
 
 export const IconBtn = ({ icon, label, onClick, cls = '', badge, ...rest }) => html`
-  <button type="button" class=${`iconbtn ${cls}`} aria-label=${label} title=${label} onClick=${onClick} ...${rest}><${Icon} n=${icon} />${badge ? html`<b class="badge">${badge}</b>` : null}</button>`;
+  <button type="button" class=${`iconbtn ${cls}`} aria-label=${badge ? `${label}, nowe: ${badge}` : label} title=${label} onClick=${onClick} ...${rest}><${Icon} n=${icon} />${badge ? html`<b class="badge" aria-hidden="true">${badge}</b>` : null}</button>`;
 
 export const Switch = ({ on, set, label, note, disabled }) => html`
   <label class=${`row ${disabled ? 'off' : ''}`}>
@@ -142,7 +142,8 @@ export function RoleCard({ role, who, nameOf, onSeen }) {
   const big = imp ? 'Impostor' : role.word;
   const longest = Math.max(...big.split(/[\s-]/).map((x) => x.length));
   const flip = () => { sfx.flip(); setOpen(!open); if (!open) onSeen?.(); };
-  return html`<button type="button" class=${`card ${open ? 'open' : ''}`} onClick=${flip} aria-label=${open ? 'Zakryj kartę' : `Karta gracza ${who.nick}. Odkryj`}>
+  // Bez aria-label: czytnik ekranu ma przeczytać to, co widać na odkrytej stronie, łącznie z hasłem.
+  return html`<button type="button" class=${`card ${open ? 'open' : ''}`} onClick=${flip} aria-pressed=${open}>
     <span class="card-in">
       <span class="face front" aria-hidden=${open}><${Avatar} id=${who.avatar} size=${132} /><b class="card-name">${who.nick}</b><span class="card-tip"><${Icon} n="eye" /> Dotknij, żeby podejrzeć</span></span>
       <span class="face back" aria-hidden=${!open}>${open && html`
@@ -181,7 +182,7 @@ export function OptionsBtn() {
     <div><${Switch} label="Dźwięki" on=${soundOn()} set=${on(setSound)} />
     ${'vibrate' in navigator && html`<${Switch} label="Wibracje" on=${buzzOn()} set=${on(setBuzz)} />`}
     <${Switch} label="Animacje" note=${systemCalm() ? 'Twój system ma je wyłączone, ale tu możesz je włączyć' : null} on=${!isCalm()} set=${on(setMotion)} />
-    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
+    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); dispatchEvent(new Event('impostor-unblock')); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
     <div class="actions"><${Btn} onClick=${dismiss}>Gotowe<//></div><//>`}`;
 }
 

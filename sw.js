@@ -1,13 +1,13 @@
 // Dzięki temu tryb na jednym telefonie działa bez internetu.
 // Zawsze najpierw pytamy serwer, czy plik się zmienił (bez zmian odpowiada jednym krótkim "304"),
 // więc nowa wersja jest u graczy od razu, a nie po kilku minutach. Kopia z telefonu wchodzi, gdy sieć milczy.
-const CACHE = 'impostor-3';
+const CACHE = 'impostor-4';
 const PATIENCE = 4000;
 const FILES = [
   './', 'css/style.css', 'manifest.webmanifest', 'img/icon.svg', 'img/icon-192.png',
   'fonts/bricolage-latin.woff2', 'fonts/bricolage-latin-ext.woff2', 'fonts/gabarito-latin.woff2', 'fonts/gabarito-latin-ext.woff2',
   'vendor/preact-htm.js', 'vendor/uqr.js',
-  ...['app', 'art', 'avatars', 'config', 'engine', 'help', 'home', 'icons', 'keyboard', 'motion', 'mqtt', 'net', 'online', 'pairs', 'result', 'room', 'session', 'settings', 'sky', 'solo', 'sound', 'store', 'ui', 'words'].map((f) => `js/${f}.js`),
+  ...['app', 'art', 'avatars', 'config', 'engine', 'help', 'home', 'icons', 'keyboard', 'motion', 'mqtt', 'net', 'online', 'pairs', 'result', 'room', 'session', 'settings', 'share', 'sky', 'solo', 'sound', 'store', 'ui', 'words'].map((f) => `js/${f}.js`),
 ];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

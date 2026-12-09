@@ -16,6 +16,8 @@ const MS = {
   lobbyGone: 120_000, // po tylu znika z listy w lobby
 };
 
+const MAX_BLOCKED = 500;
+
 const cleanText = (s, max) => String(s ?? '').replace(/[\u0000-\u001f‪-‮⁦-⁩]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
 export const cleanNick = (s) => cleanText(s, 14);
 
@@ -24,6 +26,7 @@ export class Room {
     Object.assign(this, { code, now, rng, onChange, onEvent });
     this.players = [];
     this.banned = [];
+    this.bannedHash = [];
     this.settings = cleanSettings(DEFAULT_SETTINGS);
     this.memory = { used: [], blocked: [], impostors: [] };
     this.match = { rounds: 0, stats: {}, over: false };
@@ -56,14 +59,18 @@ export class Room {
     return AVATAR_IDS.find((a) => !taken.has(a)) || AVATAR_IDS[0];
   }
 
-  /** Nowy gracz albo powrót kogoś, kogo rozłączyło (poznajemy go po tajnym tokenie). */
-  join(token, nick, avatar) {
+  /**
+   * Nowy gracz albo powrót kogoś, kogo rozłączyło (poznajemy go po tajnym tokenie).
+   * `hash` to skrót tokenu: po przejęciu pokoju nowy gospodarz zna tylko skróty, nie same tokeny.
+   */
+  join(token, nick, avatar, hash) {
     if (typeof token !== 'string' || token.length < 8 || token.length > 64) return { error: 'bad' };
-    if (this.banned.includes(token)) return { error: 'kicked' };
-    let p = this.players.find((x) => x.token === token);
+    if (this.banned.includes(token) || (hash && this.bannedHash.includes(hash))) return { error: 'kicked' };
+    let p = this.players.find((x) => x.token === token || (hash && !x.token && x.hash === hash));
+    if (p && hash) Object.assign(p, { token, hash });
     if (!p) {
       if (this.players.length >= MAX_PLAYERS) return { error: 'full' };
-      p = { id: `p${this.seq++}`, token, nick: this.uniqueNick(nick), avatar: this.uniqueAvatar(avatar), score: 0, online: true, offAt: 0, left: false };
+      p = { id: `p${this.seq++}`, token, hash, nick: this.uniqueNick(nick), avatar: this.uniqueAvatar(avatar), score: 0, online: true, offAt: 0, left: false };
       this.players.push(p);
       if (this.players.length > 1) this.say(`${p.nick} wchodzi do pokoju`);
     } else {
@@ -95,6 +102,7 @@ export class Room {
     const p = this.get(id);
     if (!p || id === this.hostId) return;
     this.banned.push(p.token);
+    if (p.hash) this.bannedHash.push(p.hash);
     this.leave(id);
   }
 
@@ -445,8 +453,60 @@ export class Room {
   // ---------- zapis, żeby przeładowanie strony nie zabiło gry ----------
 
   snapshot() {
-    const { code, players, banned, settings, memory, match, phase, round, g, roundNo, chat, seq, total } = this;
-    return JSON.parse(JSON.stringify({ code, players, banned, settings, memory, match, phase, round, g, roundNo, chat, seq, total, left: this.deadline === null ? null : this.deadline - this.now() }));
+    const { code, players, banned, bannedHash, settings, memory, match, phase, round, g, roundNo, chat, seq, total } = this;
+    return JSON.parse(JSON.stringify({ code, players, banned, bannedHash, settings, memory, match, phase, round, g, roundNo, chat, seq, total, left: this.deadline === null ? null : this.deadline - this.now() }));
+  }
+
+  /** Dorzuca odrzucone hasła gracza do wspólnej listy ekipy. */
+  addBlocked(keys) {
+    if (!Array.isArray(keys)) return;
+    const have = new Set(this.memory.blocked);
+    for (const k of keys.slice(0, MAX_BLOCKED)) {
+      if (typeof k === 'string' && k.length <= 80 && !have.has(k)) { have.add(k); this.memory.blocked.push(k); }
+    }
+    if (this.memory.blocked.length > MAX_BLOCKED) this.memory.blocked.splice(0, this.memory.blocked.length - MAX_BLOCKED);
+  }
+
+  /**
+   * Spadek dla następcy: to, co przeżyje zniknięcie gospodarza. Dostaje go każdy gracz,
+   * więc nie ma tu tokenów (tylko ich skróty) ani niczego z bieżącej rundy.
+   * Działa tylko między rundami: w trakcie rundy `memory` zna już hasło i impostorów.
+   */
+  heir() {
+    if (!this.idle) return null;
+    const players = this.players.filter((p) => !p.left && p.hash).map(({ id, hash, nick, avatar, score }) => ({ id, hash, nick, avatar, score }));
+    const { used, blocked, impostors } = this.memory;
+    return JSON.parse(JSON.stringify({
+      // Bez własnych haseł: to przyszłe hasła, a spadek widzi każdy gracz.
+      players, bannedHash: this.bannedHash, settings: { ...this.settings, custom: '', useCustom: false }, match: this.match, roundNo: this.roundNo, seq: this.seq,
+      memory: { used: used.slice(-200), blocked, impostors: impostors.slice(-36) },
+    }));
+  }
+
+  /** Nowy gospodarz odtwarza pokój ze spadku. Wszyscy oprócz niego są rozłączeni, dopóki nie wrócą. */
+  inherit(h, token, hash, note) {
+    const t = this.now();
+    const players = (Array.isArray(h.players) ? h.players : []).slice(0, MAX_PLAYERS)
+      .filter((p) => p && typeof p.id === 'string' && typeof p.hash === 'string')
+      .map((p) => ({ id: p.id, hash: p.hash, token: null, nick: cleanNick(p.nick) || 'Owca', avatar: AVATAR_IDS.includes(p.avatar) ? p.avatar : AVATAR_IDS[0], score: Math.max(0, +p.score || 0), online: false, offAt: t, left: false }));
+    const me = players.findIndex((p) => p.hash === hash);
+    if (me > 0) players.unshift(...players.splice(me, 1));
+    this.players = players;
+    this.bannedHash = Array.isArray(h.bannedHash) ? h.bannedHash.filter((x) => typeof x === 'string') : [];
+    this.settings = cleanSettings(h.settings);
+    const m = h.memory || {};
+    const strings = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []);
+    this.memory = { used: strings(m.used), blocked: [], impostors: strings(m.impostors) };
+    this.addBlocked(m.blocked);
+    const match = h.match || {};
+    this.match = { rounds: Math.max(0, +match.rounds || 0), stats: match.stats && typeof match.stats === 'object' ? match.stats : {}, over: !!match.over };
+    this.roundNo = Math.max(0, +h.roundNo || 0);
+    this.seq = Math.max(+h.seq || 1, ...players.map((p) => +p.id.slice(1) + 1 || 1));
+    if (me === -1) this.players.unshift({ id: `p${this.seq++}`, hash, token, nick: 'Owca', avatar: AVATAR_IDS[0], score: 0, online: false, offAt: t, left: false });
+    Object.assign(this.players[0], { token, online: true });
+    if (this.match.over) this.resetMatch();
+    if (note) this.say(note);
+    return this;
   }
 
   restore(s) {
@@ -455,6 +515,7 @@ export class Room {
     // Pokój zapisany przez starszą wersję gry.
     this.settings = cleanSettings(this.settings);
     this.memory.blocked ||= [];
+    this.bannedHash ||= [];
     if (this.g) this.g.rates ||= {};
     this.deadline = left === null ? null : this.now() + Math.max(left, 5000);
     this.players.forEach((p, i) => { p.online = i === 0; p.offAt = this.now(); });

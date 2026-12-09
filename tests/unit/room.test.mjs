@@ -257,3 +257,60 @@ test('pokój zapisany przez wersję 2.0 nadal się otwiera', () => {
   assert.equal(copy.phase, 'result');
   assert.equal(copy.match.rounds, 1);
 });
+
+test('spadek dla następcy: bez tokenów i bez bieżącej rundy', () => {
+  const { room, p } = make(4);
+  room.players.forEach((x, i) => { x.hash = `hash${i}`; });
+  room.players[2].score = 5;
+  room.act(p[0], { t: 'start' });
+  assert.equal(room.heir(), null, 'w trakcie rundy memory zna już hasło');
+  room.act(p[0], { t: 'lobby' });
+  const h = room.heir();
+  const json = JSON.stringify(h);
+  assert.ok(!json.includes('token-000'), 'w spadku są tokeny');
+  room.settings.custom = 'Tajne hasło'; room.settings.useCustom = true;
+  assert.ok(!JSON.stringify(room.heir()).includes('Tajne'), 'w spadku są własne hasła');
+  assert.equal(h.players.length, 4);
+
+  const clock = { t: 5_000_000 };
+  const heir = new Room({ code: 'NOWY', now: () => clock.t }).inherit(h, 'nowy-token-1', 'hash1', 'Gracz1 zniknął.');
+  assert.equal(heir.hostId, p[1], 'następca prowadzi pokój');
+  assert.equal(heir.players.length, 4);
+  assert.ok(heir.players.slice(1).every((x) => !x.online));
+  assert.equal(heir.chat.at(-1).text, 'Gracz1 zniknął.');
+  // Gracz wraca z tym samym tokenem: nowy gospodarz zna tylko skrót.
+  assert.deepEqual(heir.join('token-0002', 'Ktoś', 'lis', 'hash2'), { id: p[2] });
+  assert.equal(heir.get(p[2]).score, 5);
+  assert.equal(heir.get(p[2]).nick, 'Gracz3');
+  // Cudzy token z tym samym skrótem już nie przejdzie, bo miejsce ma prawdziwy token.
+  assert.notDeepEqual(heir.join('obcy-token-9', 'Ktoś', 'lis', 'hash9'), { id: p[2] });
+  // Nowe id nie zderzają się ze starymi.
+  assert.ok(!p.includes(heir.join('token-nowy-1', 'Nowy', 'lis', 'hashN').id));
+});
+
+test('spadek bez śmieci: inherit naprawia złe dane', () => {
+  const room = new Room({ code: 'X', now: () => 1 }).inherit({ players: [null, { id: 3 }, { id: 'p1', hash: 'a', nick: '<b>'.repeat(20), score: -4 }], settings: 'zły', memory: { blocked: [1, 'jedzenie|Pizza'] } }, 'tokentoken', 'b');
+  assert.equal(room.players.length, 2);
+  assert.equal(room.hostId, room.players.find((x) => x.hash === 'b').id);
+  assert.equal(room.players.find((x) => x.id === 'p1').score, 0);
+  assert.deepEqual(room.memory.blocked, ['jedzenie|Pizza']);
+  assert.equal(room.settings.time, 180);
+});
+
+test('wspólne odrzucone hasła: scalane bez powtórek i z limitem', () => {
+  const { room } = make(3);
+  room.addBlocked(['a|1', 'a|2']);
+  room.addBlocked(['a|2', 'a|3', 7, 'x'.repeat(200)]);
+  assert.deepEqual(room.memory.blocked, ['a|1', 'a|2', 'a|3']);
+  room.addBlocked(Array.from({ length: 700 }, (_, i) => `b|${i}`));
+  assert.equal(room.memory.blocked.length, 500);
+});
+
+test('telewizor widzi tyle co widz: bez ról', () => {
+  const { room, p } = make(4);
+  room.act(p[0], { t: 'start' });
+  const v = room.view('tv');
+  assert.equal(v.role, null);
+  assert.ok(!JSON.stringify(v).includes(room.round.word.w));
+  assert.equal(room.act('tv', { t: 'start' }), undefined);
+});

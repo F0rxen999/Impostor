@@ -12,5 +12,7 @@ export const Help = ({ close }) => html`<${Sheet} title="Jak się gra" close=${c
   <h3>Punkty</h3>
   <ul class="points"><li><b>1</b> dla każdego niewinnego za złapanie impostora i drugi za celny głos</li><li><b>3</b> dla impostora, który nie wyleciał</li><li><b>2</b> dla złapanego impostora, który odgadł hasło</li><li><b>4</b> dla Błazna, który dał się wyrzucić</li></ul>
   <h3>Dzikie karty</h3><${WildList} />
+  <h3>Gra w pokoju</h3>
+  <ul class="points"><li><b>📺</b> Telewizor albo laptop może pokazywać grę wszystkim: przy dołączaniu wybierz „To telewizor albo laptop”.</li><li><b>👑</b> Gdy gospodarz zniknie na dłużej, pokój przejmuje kolejna osoba. Punkty zostają, przerwana runda przepada.</li></ul>
   <div class="actions stick"><${Btn} onClick=${dismiss}>Jasne<//></div>
 <//>`;
