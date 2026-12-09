@@ -66,27 +66,47 @@ class Channel {
 const topics = (code) => ({ host: `${PROTOCOL}/${code}/h`, client: (cid) => `${PROTOCOL}/${code}/c/${cid}` });
 const parse = (s) => { try { const m = JSON.parse(s); return m && typeof m === 'object' ? m : null; } catch { return null; } };
 
+/** Woła fn, gdy użytkownik wraca do gry albo wraca internet. Telefony zgłaszają to kilkoma zdarzeniami naraz. */
+function onWake(fn) {
+  let last = 0;
+  const go = () => {
+    if (globalThis.document?.visibilityState === 'hidden' || Date.now() - last < 1000) return;
+    last = Date.now();
+    fn();
+  };
+  globalThis.document?.addEventListener('visibilitychange', go);
+  globalThis.addEventListener?.('online', go);
+  globalThis.addEventListener?.('pageshow', go);
+  return () => {
+    globalThis.document?.removeEventListener('visibilitychange', go);
+    globalThis.removeEventListener?.('online', go);
+    globalThis.removeEventListener?.('pageshow', go);
+  };
+}
+
 // ---------------------------------------------------------------- gospodarz
 
 export class HostNet {
   /** @param on { message(link, msg), gone(link), status(n) }, gdzie n = liczba działających brokerów */
   constructor(code, on) {
-    Object.assign(this, { code, on, t: topics(code), links: new Map(), conns: [], stopped: false });
+    Object.assign(this, { code, on, t: topics(code), links: new Map(), conns: [], redial: [], stopped: false });
     this.keys = newKeys();
     BROKERS.forEach((b, i) => this.dial(b, i, 1000));
     this.lastBeat = Date.now();
     this.beat = setInterval(() => this.heartbeat(), PING);
+    this.unwake = onWake(() => this.conns.forEach((c, i) => (c?.closed ? this.dial(BROKERS[i], i, 1000) : c?.probe())));
   }
 
   dial(broker, i, wait) {
-    if (this.stopped) return;
+    clearTimeout(this.redial[i]);
+    if (this.stopped || (this.conns[i] && !this.conns[i].closed)) return;
     let ok = false;
     const c = new Mqtt(broker, [this.t.host], {
       open: () => { ok = true; this.status(); },
       message: (_, text) => this.receive(c, parse(text)),
       close: () => {
         this.status();
-        if (!this.stopped) setTimeout(() => this.dial(broker, i, ok ? 1000 : Math.min(wait * 2, 30_000)), ok ? 500 : wait);
+        if (!this.stopped) this.redial[i] = setTimeout(() => this.dial(broker, i, ok ? 1000 : Math.min(wait * 2, 30_000)), ok ? 500 : wait);
       },
     });
     this.conns[i] = c;
@@ -148,6 +168,8 @@ export class HostNet {
   stop() {
     this.stopped = true;
     clearInterval(this.beat);
+    this.redial.forEach(clearTimeout);
+    this.unwake();
     setTimeout(() => this.conns.forEach((c) => c?.end()), 400); // niech pożegnanie zdąży wyjść
   }
 }
@@ -171,9 +193,7 @@ export class ClientNet {
       if (now - this.seen > DEAD) this.lost();
       else this.send({ t: 'ping' });
     }, PING);
-    this.wake = () => { if (document.visibilityState === 'visible' && !this.live && !this.stopped) this.retryNow(); };
-    globalThis.document?.addEventListener('visibilitychange', this.wake);
-    globalThis.addEventListener?.('online', this.wake);
+    this.unwake = onWake(() => { if (this.live) this.liveConn.probe(); else this.retryNow(); });
   }
 
   async connect() {
@@ -248,8 +268,7 @@ export class ClientNet {
     this.stopped = true;
     clearInterval(this.beat);
     clearTimeout(this.timer);
-    globalThis.document?.removeEventListener('visibilitychange', this.wake);
-    globalThis.removeEventListener?.('online', this.wake);
+    this.unwake();
     const conns = this.conns;
     setTimeout(() => conns?.forEach((c) => c.end()), 400);
   }

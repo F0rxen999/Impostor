@@ -1,5 +1,6 @@
 // Zasady gry. Czyste funkcje, bez DOM-u i sieci, wspólne dla obu trybów.
 import { CATEGORIES, DEFAULT_CATEGORIES, parseCustom } from './words.js';
+import { PAIRS } from './pairs.js';
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
@@ -44,7 +45,18 @@ export const DEFAULT_SETTINGS = {
   time: 180,           // sekundy dyskusji
   talk: 'voice',       // 'voice' | 'text' (tylko online)
   clueRounds: 2,
+  match: 'points',     // 'free' | 'points' | 'rounds': kiedy kończy się mecz
+  goalPoints: 10,
+  goalRounds: 5,
 };
+
+/** Gotowe zestawy. Nie ruszają kategorii, długości meczu ani sposobu rozmowy. */
+export const PRESETS = [
+  { id: 'classic', name: 'Klasyk', note: 'Jeden impostor, podpowiedź, spokojne tempo', set: { impostors: 1, hint: 'word', showCat: true, blind: false, wild: false, lastChance: true, time: 180 } },
+  { id: 'chaos', name: 'Chaos', note: 'Dzikie karty, dwóch impostorów, mało czasu', set: { impostors: 2, hint: 'emoji', showCat: false, blind: false, wild: true, lastChance: true, time: 120 } },
+  { id: 'blind', name: 'W ciemno', note: 'Nikt nie wie, kto jest impostorem, on też nie', set: { impostors: 1, blind: true, wild: false, lastChance: true, time: 180 } },
+];
+export const activePreset = (s) => PRESETS.find((p) => Object.entries(p.set).every(([k, v]) => s[k] === v))?.id ?? null;
 
 const clamp = (n, lo, hi, dflt) => (Number.isFinite(+n) ? Math.min(hi, Math.max(lo, Math.round(+n))) : dflt);
 
@@ -67,19 +79,34 @@ export function cleanSettings(raw) {
     time: clamp(s.time, 30, 900, d.time),
     talk: s.talk === 'text' ? 'text' : 'voice',
     clueRounds: clamp(s.clueRounds, 1, 3, d.clueRounds),
+    match: ['free', 'points', 'rounds'].includes(s.match) ? s.match : d.match,
+    goalPoints: clamp(s.goalPoints, 5, 50, d.goalPoints),
+    goalRounds: clamp(s.goalRounds, 2, 20, d.goalRounds),
   };
 }
 
 export const maxImpostors = (n) => Math.max(1, Math.min(3, Math.floor(n / 3)));
 
-/** Wszystkie hasła dostępne przy danych ustawieniach. */
+/** Grupy podobnych haseł dla kategorii: { hasło: [podobne, ...] }. */
+const similar = Object.fromEntries(CATEGORIES.map((c) => {
+  const byArtist = () => Object.values(c.words.reduce((m, w) => { (m[w.h] ||= []).push(w.w); return m; }, {}));
+  const groups = (PAIRS[c.id] || byArtist()).filter((g) => g.length > 1);
+  return [c.id, Object.fromEntries(groups.flatMap((g) => g.map((w) => [w, g.filter((x) => x !== w)])))];
+}));
+
+/** Wszystkie hasła dostępne przy danych ustawieniach. W trybie w ciemno tylko te, które mają bliźniaka. */
 export function wordPool(settings) {
   const pool = [];
   for (const c of CATEGORIES) {
-    if (settings.cats.includes(c.id)) for (const w of c.words) pool.push({ ...w, cat: c.name, key: `${c.id}|${w.w}` });
+    if (!settings.cats.includes(c.id)) continue;
+    for (const w of c.words) {
+      const twins = similar[c.id][w.w];
+      if (!settings.blind || twins) pool.push({ ...w, cat: c.name, key: `${c.id}|${w.w}`, ...(settings.blind && { twins }) });
+    }
   }
   if (settings.useCustom) {
-    for (const w of parseCustom(settings.custom)) pool.push({ ...w, cat: 'Własne hasła', key: `custom|${w.w}` });
+    const own = parseCustom(settings.custom);
+    for (const w of own) pool.push({ ...w, cat: 'Własne hasła', key: `custom|${w.w}`, ...(settings.blind && { twins: own.filter((x) => x.w !== w.w).map((x) => x.w) }) });
   }
   return pool;
 }
@@ -87,11 +114,7 @@ export function wordPool(settings) {
 export function settingsProblem(settings) {
   const pool = wordPool(settings);
   if (!pool.length) return settings.useCustom ? 'Wpisz własne hasła albo zaznacz kategorię.' : 'Zaznacz przynajmniej jedną kategorię.';
-  if (settings.blind) {
-    const perCat = {};
-    for (const w of pool) perCat[w.cat] = (perCat[w.cat] || 0) + 1;
-    if (Math.min(...Object.values(perCat)) < 2) return 'W trybie w ciemno każda kategoria musi mieć co najmniej 2 hasła.';
-  }
+  if (settings.blind && pool.some((w) => !w.twins.length)) return 'W trybie w ciemno wpisz co najmniej 2 własne hasła.';
   return null;
 }
 
@@ -109,20 +132,24 @@ export function shuffle(arr, rng = Math.random) {
 /**
  * Losuje słowo: najpierw kategorię (żeby duże nie dominowały), potem hasło,
  * którego jeszcze nie było. `used` to tablica kluczy, którą funkcja aktualizuje.
+ * Hasła z `blocked` (ocenione w dół) wypadają tylko wtedy, gdy nie ma już nic innego.
  */
-export function drawWord(settings, used = [], rng = Math.random) {
-  const pool = wordPool(settings);
-  let fresh = pool.filter((w) => !used.includes(w.key));
+export function drawWord(settings, used = [], blocked = [], rng = Math.random) {
+  const all = wordPool(settings);
+  const no = new Set(blocked);
+  const liked = all.filter((w) => !no.has(w.key));
+  const pool = liked.length ? liked : all;
+  const seen = new Set(used);
+  let fresh = pool.filter((w) => !seen.has(w.key));
   if (!fresh.length) {
     const keys = new Set(pool.map((w) => w.key));
     for (let i = used.length - 1; i >= 0; i--) if (keys.has(used[i])) used.splice(i, 1);
     fresh = pool;
   }
   const cat = pick([...new Set(fresh.map((w) => w.cat))], rng);
-  const word = pick(fresh.filter((w) => w.cat === cat), rng);
+  const { twins, ...word } = pick(fresh.filter((w) => w.cat === cat), rng);
   used.push(word.key);
-  const decoy = settings.blind ? pick(pool.filter((w) => w.cat === cat && w.w !== word.w), rng) : null;
-  return { word, decoy };
+  return { word, decoy: settings.blind ? { w: pick(twins, rng) } : null };
 }
 
 /**
@@ -149,12 +176,12 @@ function pickImpostors(ids, count, history, rng) {
  * Tworzy rundę.
  * @param ids      identyfikatory graczy
  * @param settings ustawienia po cleanSettings
- * @param memory   { used: string[], impostors: id[] } - pamięć między rundami, modyfikowana
+ * @param memory   { used: string[], blocked?: string[], impostors: id[] } - pamięć między rundami, modyfikowana
  */
 export function createRound(ids, settings, memory, rng = Math.random) {
   if (ids.length < MIN_PLAYERS) throw new Error('Za mało graczy');
   const count = Math.min(settings.impostors, maxImpostors(ids.length));
-  const { word, decoy } = drawWord(settings, memory.used, rng);
+  const { word, decoy } = drawWord(settings, memory.used, memory.blocked, rng);
   const impostors = pickImpostors(ids, count, memory.impostors, rng);
   memory.impostors.push(...impostors);
 
@@ -304,3 +331,58 @@ export const emojiOnly = (s) => {
   const t = s.replace(/\s/g, '');
   return t.length > 0 && /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\p{Regional_Indicator}|‍|️)+$/u.test(t) && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(t);
 };
+
+// ---------- mecz ----------
+
+export const emptyStats = () => ({ escapes: 0, steals: 0, hits: 0, misses: 0, framed: 0, rounds: 0 });
+
+/** Dopisuje rundę do statystyk meczu ({ [id]: stats }), z których powstają tytuły na podium. */
+export function addStats(all, round, { out = [], guessed = null, votes = null, shot = null }) {
+  const imp = new Set(round.impostors);
+  const of = (id) => (all[id] ||= emptyStats());
+  for (const id of round.ids) {
+    of(id).rounds++;
+    if (imp.has(id) && !out.includes(id) && !(shot && imp.has(shot.target))) of(id).escapes++;
+    if (!imp.has(id) && !votes && out.includes(id)) of(id).framed++;
+  }
+  if (guessed) of(guessed).steals++;
+  for (const [voter, targets] of Object.entries(votes || {})) {
+    for (const t of targets) {
+      if (!imp.has(voter)) of(voter)[imp.has(t) ? 'hits' : 'misses']++;
+      if (!imp.has(t)) of(t).framed++;
+    }
+  }
+  return all;
+}
+
+export function matchOver(settings, scores, roundsPlayed) {
+  if (settings.match === 'rounds') return roundsPlayed >= settings.goalRounds;
+  if (settings.match === 'points') return Math.max(0, ...scores) >= settings.goalPoints;
+  return false;
+}
+
+const AWARDS = [
+  ['escapes', 'Mistrz kamuflażu', (n) => `udane ucieczki: ${n}`],
+  ['hits', 'Sokole oko', (n) => `celne głosy: ${n}`],
+  ['steals', 'Złodziej haseł', (n) => `odgadnięte hasła: ${n}`],
+  ['framed', 'Kozioł ofiarny', (n) => `niesłuszne oskarżenia: ${n}`],
+  ['misses', 'Ślepy strzelec', (n) => `głosy w niewinnych: ${n}`],
+];
+
+/**
+ * Miejsca i tytuły na koniec meczu. Remis punktowy = to samo miejsce.
+ * Każdy dostaje najwyżej jeden tytuł, żeby jedna osoba nie zgarnęła wszystkiego.
+ */
+export function podium(players, stats) {
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  const places = sorted.map((p) => ({ id: p.id, score: p.score, place: 1 + sorted.filter((q) => q.score > p.score).length }));
+  const taken = new Set();
+  const awards = [];
+  for (const [key, title, note] of AWARDS) {
+    const best = sorted.filter((p) => !taken.has(p.id) && stats[p.id]?.[key] > 0).sort((a, b) => stats[b.id][key] - stats[a.id][key])[0];
+    if (!best) continue;
+    taken.add(best.id);
+    awards.push({ id: best.id, title, note: note(stats[best.id][key]) });
+  }
+  return { places, awards };
+}

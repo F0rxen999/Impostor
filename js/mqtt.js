@@ -48,6 +48,7 @@ export class Mqtt {
   }
 
   feed(chunk) {
+    this.heard = true;
     const joined = new Uint8Array(this.buf.length + chunk.length);
     joined.set(this.buf);
     joined.set(chunk, this.buf.length);
@@ -88,6 +89,14 @@ export class Mqtt {
       const skip = 2 + n + ((head >> 1) & 3 ? 2 : 0);
       this.on.message?.(dec.decode(body.subarray(2, 2 + n)), dec.decode(body.subarray(skip)));
     }
+  }
+
+  /** Po wybudzeniu telefonu gniazdo bywa martwe, choć przeglądarka jeszcze o tym nie wie. Pytamy i nie czekamy długo. */
+  probe(ms = 2500) {
+    if (!this.open) return;
+    this.heard = false;
+    this.raw(new Uint8Array([0xc0, 0]));
+    setTimeout(() => { if (!this.heard) this.end(); }, ms);
   }
 
   raw(bytes) { if (this.ws?.readyState === 1) this.ws.send(bytes); }

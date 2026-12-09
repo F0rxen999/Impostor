@@ -1,13 +1,13 @@
 // Ekrany gry w pokoju.
-import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
+import { html, useState, useEffect, useLayoutEffect, useRef } from '../vendor/preact-htm.js';
 import { renderSVG } from '../vendor/uqr.js';
 import { MAX_PLAYERS, MIN_PLAYERS, WILD } from './engine.js';
 import { REACTIONS } from './room.js';
 import { Avatar } from './art.js';
 import { Icon } from './icons.js';
-import { Btn, IconBtn, SoundBtn, Scene, Sheet, Confirm, RoleCard, PlayerPick, AvatarPicker, togglePick, clock, count, toast, useLeft, useTicking, useWakeLock } from './ui.js';
+import { Btn, IconBtn, OptionsBtn, Scene, Sheet, Confirm, RoleCard, PlayerPick, AvatarPicker, togglePick, dismiss, clock, count, toast, useLeft, useTicking, useWakeLock } from './ui.js';
 import { SettingsSheet, Summary } from './settings.js';
-import { Result, faceSize } from './result.js';
+import { Result, Podium, faceSize } from './result.js';
 import { Help } from './help.js';
 import { sfx, buzz } from './sound.js';
 
@@ -30,15 +30,16 @@ export function Online({ session, exit }) {
   const readTo = useRef(0);
   const prev = useRef({});
 
-  useEffect(() => session.on((ev) => {
+  // Layout effect i odświeżenie na starcie: szybkie połączenie potrafi wyprzedzić pierwsze rysowanie ekranu.
+  useLayoutEffect(() => { kick((n) => n + 1); return session.on((ev) => {
     if (ev.t === 'view' || ev.t === 'status') kick((n) => n + 1);
     else if (ev.t === 'note') toast(ev.text);
     else if (ev.t === 'fx') {
       const id = Math.random();
-      setFx((l) => [...l.slice(-14), { id, e: ev.e, x: 12 + Math.random() * 76 }]);
-      setTimeout(() => setFx((l) => l.filter((f) => f.id !== id)), 2200);
+      setFx((l) => [...l.slice(-14), { id, e: ev.e, nick: ev.nick, x: 10 + Math.random() * 72 }]);
+      setTimeout(() => setFx((l) => l.filter((f) => f.id !== id)), 2350);
     }
-  }), [session]);
+  }); }, [session]);
 
   const v = session.view;
   useEffect(() => {
@@ -70,21 +71,22 @@ export function Online({ session, exit }) {
   const inlineChat = v.phase === 'talk' && v.settings.talk === 'text';
   const lastMsg = v.chat.at(-1)?.n || 0;
   if (chatOpen || inlineChat || matchMedia('(min-width: 960px)').matches) readTo.current = lastMsg;
-  const unread = v.chat.filter((m) => m.n > readTo.current && !m.sys).length;
+  const unread = v.chat.filter((m) => m.n > readTo.current && !m.sys && !m.react).length;
   const ctx = { v, act, by, nameOf, isHost, session, left: () => session.left(), setModal };
-  const Screen = { lobby: Lobby, deal: Deal, clues: Clues, talk: Talk, vote: Vote, guess: Guess, result: End }[v.phase];
-  const watching = v.phase !== 'lobby' && v.phase !== 'result' && !v.role;
+  const Screen = { lobby: Lobby, deal: Deal, clues: Clues, talk: Talk, vote: Vote, guess: Guess, result: End, podium: Finale }[v.phase];
+  const idle = ['lobby', 'result', 'podium'].includes(v.phase);
+  const watching = !idle && !v.role;
 
   return html`<main class=${`game online ${chatOpen ? 'chat-open' : ''} ${inlineChat ? 'chat-inline' : ''}`}>
-    <div class="bar over"><span class="bar-left"><${IconBtn} icon="door" label="Wyjdź" onClick=${() => setModal('quit')} />${v.phase !== 'lobby' && html`<b class="code-tag">${v.code}</b>`}</span>
-      <span class="bar-right">${!inlineChat && html`<${IconBtn} cls="chat-btn" icon="chat" label="Czat" badge=${unread} onClick=${() => setChatOpen(!chatOpen)} />`}<${SoundBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setModal('help')} /></span></div>
+    <div class="bar over"><span class="bar-left"><${IconBtn} icon="door" label="Wyjdź" onClick=${() => setModal('quit')} />${v.phase !== 'lobby' && html`<b class="code-tag">${v.code}${v.roundNo > 0 && v.settings.match === 'rounds' && !idle ? html`<small>${v.match.rounds + 1}/${v.settings.goalRounds}</small>` : null}</b>`}</span>
+      <span class="bar-right">${!inlineChat && html`<${IconBtn} cls="chat-btn" icon="chat" label="Czat" badge=${unread} onClick=${() => setChatOpen(!chatOpen)} />`}<${OptionsBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setModal('help')} /></span></div>
     <div class="stage" key=${v.phase + v.roundNo}>
       ${watching && html`<p class="watching"><${Icon} n="eye" size=${18} /> Oglądasz. Wchodzisz od następnej rundy.</p>`}
       <${Screen} ...${ctx} />
-      ${isHost && !['lobby', 'result'].includes(v.phase) && html`<${HostTools} ...${ctx} />`}
+      ${isHost && !idle && html`<${HostTools} ...${ctx} />`}
     </div>
     <${Chat} ...${ctx} close=${() => setChatOpen(false)} />
-    <div class="fx" aria-hidden="true">${fx.map((f) => html`<i key=${f.id} style=${{ left: `${f.x}%` }}>${f.e}</i>`)}</div>
+    <div class="fx" aria-hidden="true">${fx.map((f) => html`<i key=${f.id} style=${{ left: `${f.x}%` }}>${f.e}<small>${f.nick}</small></i>`)}</div>
     ${session.status === 'lost' && html`<div class="lost" role="alert"><${Icon} n="off" /> ${isHost ? 'Brak internetu. Łączę ponownie…' : 'Zgubiłem gospodarza. Łączę ponownie…'}</div>`}
     ${modal === 'help' && html`<${Help} close=${() => setModal(null)} />`}
     ${modal === 'peek' && v.role && html`<${Peek} ...${ctx} close=${() => setModal(null)} />`}
@@ -114,6 +116,7 @@ function Lobby({ v, act, isHost }) {
           <button type="button" disabled=${!(p.id === v.me || isHost)} aria-label=${p.id === v.me ? 'Zmień swój nick i postać' : isHost ? `Usuń gracza ${p.nick}` : p.nick} onClick=${() => (p.id === v.me ? setMe(true) : setKick(p))}><${Avatar} id=${p.avatar} size=${84} cls="pop" /></button>
           <span class="who">${p.id === v.host && html`<${Icon} n="crown" size=${17} />`}${p.nick}</span><small>${!p.online ? 'rozłączony' : p.score ? count(p.score, 'punkt', 'punkty', 'punktów') : p.id === v.me ? 'to ty' : ''}</small></li>`)}
         ${Array.from({ length: Math.max(0, MIN_PLAYERS - v.players.length) }, (_, i) => html`<li key=${`e${i}`} class="empty"><i></i><span class="who">wolne miejsce</span></li>`)}</ul>
+      ${isHost && v.match.rounds > 0 && html`<button type="button" class="textlink" onClick=${() => act({ t: 'reset' })}>Zacznij mecz od zera</button>`}
       <section class="rules"><div class="sec-head"><h2>Zasady</h2>${isHost && html`<button type="button" class="chipbtn" onClick=${() => setRules(true)}><${Icon} n="sliders" size=${18} /> Zmień</button>`}</div><${Summary} s=${v.settings} players=${n} online /></section>
       <div class="actions stick">${isHost ? html`<${Btn} icon="card" disabled=${!!v.problem} onClick=${() => act({ t: 'start' })}>${v.problem ? (n < MIN_PLAYERS ? `Jeszcze ${count(MIN_PLAYERS - n, 'osoba', 'osoby', 'osób')} do startu` : 'Popraw zasady') : 'Rozdaj karty'}<//>${v.problem && n >= MIN_PLAYERS && html`<p class="problem">${v.problem}</p>`}` : html`<p class="waitline">Grę zacznie gospodarz, czyli ${v.players.find((p) => p.id === v.host)?.nick}.</p>`}</div>
     </div>
@@ -170,12 +173,17 @@ function Clues({ v, act, by, left, setModal }) {
         ${v.role && html`<${Btn} kind="ghost" icon="eye" onClick=${() => setModal('peek')}>Moja karta<//>`}</div></div>`;
 }
 
-function Talk({ v, act, by, left, setModal }) {
+/** Osobno, żeby co sekundę odświeżał się tylko zegar, a nie cała lista graczy. */
+function SunClock({ left, total, size }) {
   const ms = useLeft(left);
   useTicking(ms);
+  return html`<${Scene} t=${1 - ms / total} center size=${size}><time class="bigtime" role="timer">${clock(ms)}</time><//>`;
+}
+
+function Talk({ v, act, by, left, setModal }) {
   const want = v.wants.includes(v.me);
   const text = v.settings.talk === 'text';
-  return html`<${Scene} t=${1 - ms / v.total} size=${text ? 'short' : 'tall'}><time class="bigtime" role="timer">${clock(ms)}</time><//>
+  return html`<${SunClock} left=${left} total=${v.total} size=${text ? 'short' : 'tall'} />
     <div class="col"><p class="lead center">${text ? 'Kto ściemniał? Gadajcie na czacie, póki świeci słońce.' : 'Po kolei rzucajcie skojarzenia, potem szukajcie impostora.'}</p>
       <${Order} v=${v} by=${by} />
       ${v.role && html`<div class="actions stick"><${Btn} kind=${want ? 'sun' : 'main'} icon="vote" aria-pressed=${want} onClick=${() => act({ t: 'want' })}>${want ? 'Chcesz głosować' : 'Głosujmy już'} (${v.wants.length}/${v.need})<//><${Btn} kind="ghost" icon="eye" onClick=${() => setModal('peek')}>Moja karta<//></div>`}</div>`;
@@ -187,7 +195,7 @@ function Peek({ v, act, by, nameOf, close }) {
   const sniper = v.role.wild?.kind === 'sniper' && ['clues', 'talk'].includes(v.phase);
   const others = v.order.filter((id) => id !== v.me).map(by);
   if (aim) return html`<${Sheet} title="W kogo strzelasz?" close=${close}><p>${WILD.sniper.desc}</p><${PlayerPick} players=${others} picked=${target} toggle=${(id) => setTarget([id])} /><div class="actions"><${Btn} kind="danger" icon="crosshair" disabled=${!target.length} onClick=${() => { act({ t: 'shoot', id: target[0] }); close(); }}>${target.length ? `Strzelam: ${nameOf(target[0])}` : 'Wybierz cel'}<//></div><//>`;
-  return html`<${Sheet} title="Twoja karta" close=${close}><${RoleCard} role=${v.role} who=${by(v.me)} nameOf=${nameOf} /><div class="actions">${sniper && html`<${Btn} kind="danger" icon="crosshair" onClick=${() => setAim(true)}>Oddaj strzał<//>`}<${Btn} kind="ghost" onClick=${close}>Zamknij<//></div><//>`;
+  return html`<${Sheet} title="Twoja karta" close=${close}><${RoleCard} role=${v.role} who=${by(v.me)} nameOf=${nameOf} /><div class="actions">${sniper && html`<${Btn} kind="danger" icon="crosshair" onClick=${() => setAim(true)}>Oddaj strzał<//>`}<${Btn} kind="ghost" onClick=${dismiss}>Zamknij<//></div><//>`;
 }
 
 function Vote({ v, act, by, nameOf, left }) {
@@ -212,8 +220,16 @@ function Guess({ v, act, by, nameOf, left }) {
 }
 
 function End({ v, act, isHost }) {
-  return html`<${Result} r=${v.result} players=${v.players} scores=${v.players} />
-    <div class="col"><${Reactions} act=${act} /><div class="actions stick">${isHost ? html`<${Btn} icon="refresh" disabled=${!!v.problem} onClick=${() => act({ t: 'start' })}>Następna runda<//>${v.problem && html`<p class="problem">${v.problem}</p>`}<${Btn} kind="ghost" onClick=${() => act({ t: 'lobby' })}>Wróć do lobby<//>` : html`<p class="waitline">Następną rundę zacznie ${v.players.find((p) => p.id === v.host)?.nick}.</p>`}</div></div>`;
+  const host = v.players.find((p) => p.id === v.host)?.nick;
+  return html`<${Result} r=${v.result} players=${v.players} scores=${v.players} rates=${v.players.find((p) => p.id === v.me)?.playing && v.rates} rate=${(x) => act({ t: 'rate', v: x })} />
+    <div class="col tail"><${Reactions} act=${act} /><div class="actions stick">${isHost ? (v.match.over ? html`<${Btn} icon="trophy" onClick=${() => act({ t: 'podium' })}>Koniec meczu, pokaż podium<//>`
+    : html`<${Btn} icon="refresh" disabled=${!!v.problem} onClick=${() => act({ t: 'start' })}>Następna runda<//>${v.problem && html`<p class="problem">${v.problem}</p>`}<${Btn} kind="ghost" onClick=${() => act({ t: 'lobby' })}>Wróć do lobby<//>`)
+    : html`<p class="waitline">${v.match.over ? `Koniec meczu! Podium odsłoni ${host}.` : `Następną rundę zacznie ${host}.`}</p>`}</div></div>`;
+}
+
+function Finale({ v, act, isHost }) {
+  return html`<${Podium} data=${v.podium} players=${v.players} />
+    <div class="col tail"><${Reactions} act=${act} /><div class="actions stick">${isHost ? html`<${Btn} icon="refresh" disabled=${!!v.problem} onClick=${() => act({ t: 'start' })}>Nowy mecz<//><${Btn} kind="ghost" onClick=${() => act({ t: 'lobby' })}>Wróć do lobby<//>` : html`<p class="waitline">Nowy mecz zacznie ${v.players.find((p) => p.id === v.host)?.nick}.</p>`}</div></div>`;
 }
 
 const SKIP = { deal: 'Nie czekaj na resztę', clues: 'Pomiń tę osobę', talk: 'Głosowanie teraz', vote: 'Zamknij głosowanie', guess: 'Zakończ zgadywanie' };
@@ -235,11 +251,13 @@ function Chat({ v, act, left, close }) {
   const box = useRef();
   const last = v.chat.at(-1)?.n;
   useEffect(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight; }, [last, v.phase]);
-  const ms = useLeft(left);
-  const mute = v.phase === 'talk' && v.role?.wild?.kind === 'mute' && ms > v.total / 2;
+  const [, kick] = useState(0);
+  const muteLeft = v.phase === 'talk' && v.role?.wild?.kind === 'mute' ? left() - v.total / 2 : 0;
+  const mute = muteLeft > 0;
+  useEffect(() => { if (!mute) return undefined; const t = setTimeout(() => kick((n) => n + 1), muteLeft + 50); return () => clearTimeout(t); }, [mute, v.total]);
   const send = (e) => { e.preventDefault(); if (!text.trim()) return; act({ t: 'chat', text }); setText(''); };
   return html`<aside class="chat" aria-label="Czat"><header><h2>Czat</h2><${IconBtn} icon="x" label="Zamknij czat" onClick=${close} /></header>
-    <div class="msgs" ref=${box} role="log">${v.chat.length ? v.chat.map((m) => (m.sys ? html`<p class="sys" key=${m.n}>${m.text}</p>` : html`<p class=${`msg ${m.from === v.me ? 'mine' : ''}`} key=${m.n}>${m.from !== v.me && html`<${Avatar} id=${m.avatar} size=${32} />`}<span>${m.from !== v.me && html`<b>${m.nick}</b>`}${m.text}</span></p>`)) : html`<p class="sys">Cisza na pastwisku. Napisz coś.</p>`}</div>
+    <div class="msgs" ref=${box} role="log">${v.chat.length ? v.chat.map((m) => (m.sys ? html`<p class="sys" key=${m.n}>${m.text}</p>` : html`<p class=${`msg ${m.from === v.me ? 'mine' : ''} ${m.react ? 'react' : ''}`} key=${m.n}>${m.from !== v.me && html`<${Avatar} id=${m.avatar} size=${32} />`}<span>${m.from !== v.me && html`<b>${m.nick}</b>`}${m.text}</span></p>`)) : html`<p class="sys">Cisza na pastwisku. Napisz coś.</p>`}</div>
     <${Reactions} act=${act} />
     <form class="say" onSubmit=${send}><input value=${text} maxlength="160" disabled=${!v.canChat} placeholder=${!v.canChat ? 'Czat wróci w dyskusji' : mute ? 'Niemowa: tylko emoji' : 'Napisz wiadomość'} aria-label="Wiadomość" autocomplete="off" enterkeyhint="send" onInput=${(e) => setText(e.currentTarget.value)} /><button class="btn main" disabled=${!v.canChat || !text.trim()}><${Icon} n="send" /><span class="sr">Wyślij</span></button></form></aside>`;
 }

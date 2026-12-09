@@ -1,5 +1,5 @@
 import { html } from '../vendor/preact-htm.js';
-import { Sheet, Btn } from './ui.js';
+import { Sheet, Btn, dismiss } from './ui.js';
 import { WildList } from './settings.js';
 
 export const Help = ({ close }) => html`<${Sheet} title="Jak się gra" close=${close} cls="tall">
@@ -12,5 +12,5 @@ export const Help = ({ close }) => html`<${Sheet} title="Jak się gra" close=${c
   <h3>Punkty</h3>
   <ul class="points"><li><b>1</b> dla każdego niewinnego za złapanie impostora i drugi za celny głos</li><li><b>3</b> dla impostora, który nie wyleciał</li><li><b>2</b> dla złapanego impostora, który odgadł hasło</li><li><b>4</b> dla Błazna, który dał się wyrzucić</li></ul>
   <h3>Dzikie karty</h3><${WildList} />
-  <div class="actions stick"><${Btn} onClick=${close}>Jasne<//></div>
+  <div class="actions stick"><${Btn} onClick=${dismiss}>Jasne<//></div>
 <//>`;

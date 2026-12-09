@@ -3,7 +3,7 @@
 // Klasa nie wie nic o sieci ani o DOM-ie, więc da się ją testować w Node.
 import {
   MAX_PLAYERS, MIN_PLAYERS, DEFAULT_SETTINGS, cleanSettings, settingsProblem, createRound, roleFor,
-  tally, needsGuess, settle, guessMatches, leaksWord, emojiOnly, maxImpostors,
+  tally, needsGuess, settle, addStats, matchOver, podium, guessMatches, leaksWord, emojiOnly, maxImpostors,
 } from './engine.js';
 import { parseCustom } from './words.js';
 import { AVATAR_IDS } from './avatars.js';
@@ -25,7 +25,8 @@ export class Room {
     this.players = [];
     this.banned = [];
     this.settings = cleanSettings(DEFAULT_SETTINGS);
-    this.memory = { used: [], impostors: [] };
+    this.memory = { used: [], blocked: [], impostors: [] };
+    this.match = { rounds: 0, stats: {}, over: false };
     this.phase = 'lobby';
     this.deadline = null;
     this.total = 0;
@@ -128,12 +129,27 @@ export class Room {
 
   start() {
     if (this.startProblem()) return;
+    this.closeRound();
     this.players = this.players.filter((p) => !p.left);
     const ids = this.players.filter((p) => p.online).map((p) => p.id);
     this.round = createRound(ids, this.settings, this.memory, this.rng);
     this.roundNo++;
-    this.g = { ready: [], clues: [], turn: 0, wants: [], votes: {}, guesses: {}, out: [], count: null, shot: null, result: null };
+    this.g = { ready: [], clues: [], turn: 0, wants: [], votes: {}, guesses: {}, out: [], count: null, shot: null, result: null, rates: {} };
     this.setPhase('deal', MS.deal);
+  }
+
+  resetMatch() {
+    this.match = { rounds: 0, stats: {}, over: false };
+    this.players.forEach((p) => { p.score = 0; });
+  }
+
+  /** Sprzątanie po wyniku: oceny hasła i ewentualny koniec meczu. */
+  closeRound() {
+    const rates = Object.values(this.g?.rates || {});
+    const key = this.round?.word.key;
+    if (key && rates.reduce((a, b) => a + b, 0) < 0 && !this.memory.blocked.includes(key)) this.memory.blocked.push(key);
+    if (this.g) this.g.rates = {};
+    if (this.match.over) this.resetMatch();
   }
 
   toClues() {
@@ -178,10 +194,14 @@ export class Room {
     const guessed = Object.keys(g.guesses).find((id) => g.guesses[id].ok) || null;
     g.result = settle(this.round, { out: g.out, guessed, shot: g.shot, votes: g.votes });
     for (const [id, pts] of Object.entries(g.result.pts)) { const p = this.get(id); if (p) p.score += pts; }
+    addStats(this.match.stats, this.round, { out: g.out, guessed, shot: g.shot, votes: g.shot ? {} : g.votes });
+    this.match.rounds++;
+    this.match.over = matchOver(this.settings, this.players.filter((p) => !p.left).map((p) => p.score), this.match.rounds);
     this.setPhase('result');
   }
 
   toLobby(note) {
+    this.closeRound();
     this.round = null;
     this.g = null;
     this.players = this.players.filter((p) => !p.left);
@@ -191,7 +211,7 @@ export class Room {
 
   /** Sprawdza, czy można przejść dalej. Wołane po każdej zmianie i co tyknięcie zegara. */
   progress() {
-    if (!this.round || this.phase === 'result') return false;
+    if (!this.round || this.idle) return false;
     const before = `${this.phase}/${this.g.turn}`;
     const stay = this.round.ids.filter((id) => this.get(id) && !this.get(id).left);
     if (!this.round.impostors.some((id) => stay.includes(id))) { this.toLobby('Impostor uciekł z gry, runda anulowana.'); return true; }
@@ -225,13 +245,16 @@ export class Room {
     this.onChange();
   }
 
+  /** Między rundami: nic się nie liczy, można gadać i zmieniać ustawienia. */
+  get idle() { return ['lobby', 'result', 'podium'].includes(this.phase); }
+
   isMutedNow(id) {
     return this.phase === 'talk' && this.round?.wild?.kind === 'mute' && this.round.wild.owner === id
       && this.deadline - this.now() > this.total / 2;
   }
 
   canChat(id) {
-    if (this.phase === 'lobby' || this.phase === 'result') return true;
+    if (this.idle) return true;
     return this.phase === 'talk' && this.round.ids.includes(id);
   }
 
@@ -265,8 +288,14 @@ export class Room {
       case 'react':
         if (!REACTIONS.includes(m.e) || this.now() - (p.reactAt || 0) < 250) return undefined;
         p.reactAt = this.now();
-        this.onEvent({ t: 'fx', from: id, e: m.e });
-        return undefined;
+        this.onEvent({ t: 'fx', nick: p.nick, e: m.e });
+        if (!this.canChat(id)) return undefined;
+        // Seria reakcji jednej osoby to jeden dymek, żeby nie zalać czatu.
+        if (this.chat.at(-1)?.react && this.chat.at(-1).from === id && [...this.chat.at(-1).text].length < 8) {
+          const last = this.chat.pop();
+          this.pushChat({ ...last, n: last.n + 1, text: last.text + m.e });
+        } else this.pushChat({ from: id, nick: p.nick, avatar: p.avatar, text: m.e, react: true });
+        break;
       case 'ready':
         if (this.phase !== 'deal' || !playing || g.ready.includes(id)) return undefined;
         g.ready.push(id);
@@ -281,6 +310,10 @@ export class Room {
         this.nextTurn();
         break;
       }
+      case 'rate':
+        if (this.phase !== 'result' || !playing || ![1, -1].includes(m.v)) return undefined;
+        if (g.rates[id] === m.v) delete g.rates[id]; else g.rates[id] = m.v;
+        break;
       case 'want':
         if (this.phase !== 'talk' || !playing) return undefined;
         g.wants = g.wants.includes(id) ? g.wants.filter((x) => x !== id) : [...g.wants, id];
@@ -314,17 +347,24 @@ export class Room {
   hostAct(m) {
     switch (m.t) {
       case 'settings':
-        if (this.phase !== 'lobby' && this.phase !== 'result') return undefined;
+        if (!this.idle) return undefined;
         this.settings = cleanSettings({ ...this.settings, ...m.settings });
         break;
       case 'start': {
-        if (this.phase !== 'lobby' && this.phase !== 'result') return undefined;
+        if (!this.idle) return undefined;
         const problem = this.startProblem();
         if (problem) return problem;
         this.start();
         break;
       }
-      case 'lobby': this.toLobby(this.phase === 'result' ? null : 'Gospodarz przerwał rundę.'); break;
+      case 'lobby':
+        if (this.phase === 'lobby') return undefined;
+        this.toLobby(this.idle ? null : 'Gospodarz przerwał rundę.');
+        break;
+      case 'podium':
+        if (this.phase !== 'result' || !this.match.over) return undefined;
+        this.setPhase('podium');
+        break;
       case 'skip':
         if (this.phase === 'deal') this.toClues();
         else if (this.phase === 'clues') this.nextTurn();
@@ -339,7 +379,10 @@ export class Room {
         this.total = Math.max(this.total, this.deadline - this.now());
         break;
       case 'kick': this.kick(m.id); return undefined;
-      case 'reset': this.players.forEach((p) => { p.score = 0; }); break;
+      case 'reset':
+        if (this.phase !== 'lobby') return undefined;
+        this.resetMatch();
+        break;
       default: return undefined;
     }
     this.changed();
@@ -365,6 +408,7 @@ export class Room {
       canChat: this.canChat(id),
       left: this.deadline === null ? null : Math.max(0, this.deadline - this.now()),
       total: this.total,
+      match: { rounds: this.match.rounds, over: this.match.over },
     };
     if (id === this.hostId) {
       v.settings.custom = custom;
@@ -372,7 +416,7 @@ export class Room {
     }
     if (!round) return v;
 
-    v.role = roleFor(round, id);
+    v.role = phase === 'podium' ? null : roleFor(round, id);
     v.order = round.order;
     v.impCount = round.impostors.length;
     v.clues = g.clues;
@@ -386,7 +430,10 @@ export class Room {
       v.guessed = Object.keys(g.guesses);
       v.mustGuess = round.impostors.includes(id) && !(id in g.guesses);
     }
+    if (phase === 'podium') v.podium = podium(this.players.filter((p) => !p.left), this.match.stats);
     if (phase === 'result') {
+      const rates = Object.values(g.rates);
+      v.rates = { up: rates.filter((r) => r > 0).length, down: rates.filter((r) => r < 0).length, mine: g.rates[id] || 0 };
       v.result = {
         ...g.result, out: g.out, count: g.count, votes: g.votes, shot: g.shot, guesses: g.guesses,
         word: round.word, decoy: round.decoy, impostors: round.impostors, wild: round.wild,
@@ -398,13 +445,17 @@ export class Room {
   // ---------- zapis, żeby przeładowanie strony nie zabiło gry ----------
 
   snapshot() {
-    const { code, players, banned, settings, memory, phase, round, g, roundNo, chat, seq, total } = this;
-    return JSON.parse(JSON.stringify({ code, players, banned, settings, memory, phase, round, g, roundNo, chat, seq, total, left: this.deadline === null ? null : this.deadline - this.now() }));
+    const { code, players, banned, settings, memory, match, phase, round, g, roundNo, chat, seq, total } = this;
+    return JSON.parse(JSON.stringify({ code, players, banned, settings, memory, match, phase, round, g, roundNo, chat, seq, total, left: this.deadline === null ? null : this.deadline - this.now() }));
   }
 
   restore(s) {
     const { left, ...rest } = s;
     Object.assign(this, rest);
+    // Pokój zapisany przez starszą wersję gry.
+    this.settings = cleanSettings(this.settings);
+    this.memory.blocked ||= [];
+    if (this.g) this.g.rates ||= {};
     this.deadline = left === null ? null : this.now() + Math.max(left, 5000);
     this.players.forEach((p, i) => { p.online = i === 0; p.offAt = this.now(); });
     return this;

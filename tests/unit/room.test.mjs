@@ -167,3 +167,93 @@ test('śmieciowe wiadomości niczego nie psują', () => {
   }
   assert.equal(room.phase, 'deal');
 });
+
+/** Rozgrywa jedną rundę na głos; wszyscy głosują na `target(imp)`. */
+function play({ room, p }, target) {
+  room.act(p[0], { t: 'start' });
+  assert.equal(room.phase, 'deal');
+  ready(room, p);
+  room.act(p[0], { t: 'skip' });
+  const imp = room.round.impostors[0];
+  const t = target(imp);
+  p.forEach((id) => room.act(id, { t: 'vote', ids: id === t ? [] : [t] }));
+  if (room.phase === 'guess') room.act(imp, { t: 'guess', text: 'qqq' });
+  assert.equal(room.phase, 'result');
+  return imp;
+}
+
+test('mecz na rundy kończy się podium, a nowy zaczyna od zera', () => {
+  const x = make(4, { match: 'rounds', goalRounds: 2, lastChance: false });
+  const { room, p } = x;
+  play(x, (imp) => imp);
+  room.act(p[0], { t: 'podium' });
+  assert.equal(room.phase, 'result', 'podium dopiero po ostatniej rundzie');
+  play(x, (imp) => imp);
+  assert.ok(room.view(p[1]).match.over);
+  room.act(p[1], { t: 'podium' });
+  assert.equal(room.phase, 'result', 'podium odsłania gospodarz');
+  room.act(p[0], { t: 'podium' });
+  const v = room.view(p[1]);
+  assert.equal(v.phase, 'podium');
+  assert.equal(v.role, null);
+  assert.equal(v.podium.places.length, 4);
+  room.tick();
+  room.setOffline(p[3]);
+  assert.equal(room.phase, 'podium');
+  room.join('token-0003', '');
+  room.act(p[0], { t: 'start' });
+  assert.equal(room.phase, 'deal');
+  assert.ok(room.players.every((q) => q.score === 0));
+  assert.equal(room.match.rounds, 0);
+});
+
+test('kciuki w dół usuwają hasło, remis je zostawia', () => {
+  const x = make(4, { match: 'free' });
+  const { room, p } = x;
+  play(x, (imp) => imp);
+  const key = room.round.word.key;
+  room.act(p[1], { t: 'rate', v: -1 });
+  room.act(p[2], { t: 'rate', v: 1 });
+  room.act(p[2], { t: 'rate', v: 5 });
+  assert.deepEqual(room.view(p[1]).rates, { up: 1, down: 1, mine: -1 });
+  room.act(p[0], { t: 'lobby' });
+  assert.deepEqual(room.memory.blocked, []);
+  play(x, (imp) => imp);
+  const bad = room.round.word.key;
+  room.act(p[1], { t: 'rate', v: -1 });
+  room.act(p[0], { t: 'start' });
+  assert.deepEqual(room.memory.blocked, [bad]);
+  assert.notEqual(key, undefined);
+});
+
+test('reakcje trafiają na czat w jednym dymku, a w głosowaniu tylko przelatują', () => {
+  const { room, p, clock } = make(3);
+  const fx = [];
+  room.onEvent = (e) => fx.push(e);
+  for (let i = 0; i < 3; i++) { room.act(p[1], { t: 'react', e: '😂' }); clock.t += 300; }
+  room.act(p[2], { t: 'react', e: '💀' });
+  room.act(p[2], { t: 'react', e: 'brzydkie słowo' });
+  const msgs = room.chat.filter((m) => m.react);
+  assert.deepEqual(msgs.map((m) => m.text), ['😂😂😂', '💀']);
+  assert.ok(room.chat.every((m, i, a) => !i || m.n > a[i - 1].n));
+  room.act(p[0], { t: 'start' });
+  clock.t += 300;
+  room.act(p[1], { t: 'react', e: '🐑' });
+  assert.equal(room.chat.filter((m) => m.react).length, 2);
+  assert.equal(fx.filter((e) => e.t === 'fx').length, 5);
+});
+
+test('pokój zapisany przez wersję 2.0 nadal się otwiera', () => {
+  const { room, p, clock } = make(4);
+  room.act(p[0], { t: 'start' });
+  const old = room.snapshot();
+  delete old.match; delete old.memory.blocked; delete old.g.rates; delete old.settings.match; delete old.settings.goalPoints;
+  const copy = new Room({ code: 'TEST', now: () => clock.t }).restore(old);
+  assert.equal(copy.settings.match, 'points');
+  for (const id of p) copy.join(`token-000${p.indexOf(id)}`, '');
+  ready(copy, p);
+  copy.act(p[0], { t: 'skip' });
+  copy.act(p[0], { t: 'skip' });
+  assert.equal(copy.phase, 'result');
+  assert.equal(copy.match.rounds, 1);
+});

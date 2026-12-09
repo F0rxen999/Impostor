@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES, parseCustom } from '../../js/words.js';
+import { PAIRS } from '../../js/pairs.js';
 import * as E from '../../js/engine.js';
 
 const ids = (n) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
-const mem = () => ({ used: [], impostors: [] });
+const mem = () => ({ used: [], blocked: [], impostors: [] });
 const S = (o = {}) => E.cleanSettings({ ...E.DEFAULT_SETTINGS, ...o });
 const round = (o = {}) => ({ ids: ids(5), order: ids(5), word: { w: 'Pizza', h: 'Karton', e: '📦', cat: 'Jedzenie' }, decoy: null, impostors: ['p1'], wild: null, blind: false, hint: 'word', showCat: true, ...o });
 
@@ -139,4 +140,62 @@ test('ustawienia ze śmieciami są naprawiane', () => {
   assert.equal(s.hint, 'word');
   assert.equal(s.wild, false);
   assert.ok(E.settingsProblem(S({ cats: [] })));
+});
+
+test('pary do trybu w ciemno istnieją, nie powtarzają się i wystarczy ich na wieczór', () => {
+  for (const [id, groups] of Object.entries(PAIRS)) {
+    const words = new Set(CATEGORIES.find((c) => c.id === id).words.map((w) => w.w));
+    const seen = new Set();
+    for (const g of groups) {
+      assert.ok(g.length >= 2, `${id}: samotne ${g}`);
+      for (const w of g) {
+        assert.ok(words.has(w), `${id}: nie ma hasła "${w}"`);
+        assert.ok(!seen.has(w), `${id}: "${w}" w dwóch grupach`);
+        seen.add(w);
+      }
+    }
+  }
+  for (const c of CATEGORIES) assert.ok(E.wordPool(S({ cats: [c.id], blind: true })).length >= 20, `${c.name}: za mało par`);
+  for (let i = 0; i < 300; i++) {
+    const { word, decoy } = E.drawWord(S({ cats: ['jedzenie'], blind: true }));
+    assert.ok(PAIRS.jedzenie.some((g) => g.includes(word.w) && g.includes(decoy.w)));
+    assert.notEqual(word.w, decoy.w);
+  }
+  assert.ok(E.settingsProblem(S({ cats: ['jedzenie'], blind: true, useCustom: true, custom: 'Jedno' })));
+  assert.equal(E.settingsProblem(S({ cats: ['jedzenie'], blind: true, useCustom: true, custom: 'Jedno\nDwa' })), null);
+});
+
+test('odrzucone hasła nie wypadają, chyba że nie ma nic innego', () => {
+  const s = S({ cats: ['jedzenie'] });
+  const all = E.wordPool(s).map((w) => w.key);
+  const left = all[7];
+  for (let i = 0; i < 40; i++) assert.equal(E.drawWord(s, [], all.filter((k) => k !== left)).word.key, left);
+  assert.ok(E.drawWord(s, [], all).word);
+});
+
+test('zestawy zasad są poprawne i rozpoznawalne', () => {
+  for (const p of E.PRESETS) {
+    const s = S({ ...p.set });
+    assert.equal(E.activePreset(s), p.id);
+    assert.equal(E.settingsProblem(s), null);
+  }
+  assert.equal(E.activePreset(S({ time: 30 })), null);
+});
+
+test('koniec meczu, miejsca i tytuły', () => {
+  assert.ok(!E.matchOver(S({ match: 'free' }), [99], 99));
+  assert.ok(E.matchOver(S({ match: 'points', goalPoints: 10 }), [3, 10], 1));
+  assert.ok(!E.matchOver(S({ match: 'points', goalPoints: 10 }), [], 1));
+  assert.ok(E.matchOver(S({ match: 'rounds', goalRounds: 3 }), [0], 3));
+  const stats = {};
+  E.addStats(stats, round(), { out: ['p2'], votes: { p2: ['p3'], p3: ['p2'], p4: ['p2'], p5: ['p1'] } });
+  assert.equal(stats.p1.escapes, 1);
+  assert.equal(stats.p2.framed, 2);
+  assert.equal(stats.p5.hits, 1);
+  E.addStats(stats, round(), { out: [], shot: { by: 'p2', target: 'p1' }, votes: {} });
+  assert.equal(stats.p1.escapes, 1, 'zastrzelony nie uciekł');
+  const pod = E.podium([{ id: 'p1', score: 5 }, { id: 'p2', score: 7 }, { id: 'p3', score: 5 }, { id: 'p5', score: 1 }], stats);
+  assert.deepEqual(pod.places.map((p) => [p.id, p.place]), [['p2', 1], ['p1', 2], ['p3', 2], ['p5', 4]]);
+  assert.equal(new Set(pod.awards.map((a) => a.id)).size, pod.awards.length);
+  assert.deepEqual(E.podium([{ id: 'x', score: 0 }], {}).awards, []);
 });
