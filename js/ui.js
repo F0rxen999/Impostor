@@ -181,7 +181,7 @@ export function OptionsBtn() {
     <div><${Switch} label="Dźwięki" on=${soundOn()} set=${on(setSound)} />
     ${'vibrate' in navigator && html`<${Switch} label="Wibracje" on=${buzzOn()} set=${on(setBuzz)} />`}
     <${Switch} label="Animacje" note=${systemCalm() ? 'Twój system ma je wyłączone, ale tu możesz je włączyć' : null} on=${!isCalm()} set=${on(setMotion)} />
-    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
+    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); dispatchEvent(new Event('impostor-unblock')); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
     <div class="actions"><${Btn} onClick=${dismiss}>Gotowe<//></div><//>`}`;
 }
 

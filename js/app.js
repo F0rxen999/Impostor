@@ -10,14 +10,17 @@ import { Sky } from './sky.js';
 import { ArtDefs } from './art.js';
 import { watchKeyboard } from './keyboard.js';
 
-const hashCode = () => { const c = cleanCode(location.hash.slice(1)); return c.length === 4 ? c : ''; };
-const setHash = (c) => history.replaceState(null, '', c ? `#${c}` : location.pathname + location.search);
+// #KOD to zaproszenie do pokoju, #KOD-tv otwiera grę jako duży ekran.
+const hashCode = () => { const c = cleanCode(location.hash.slice(1).split('-')[0]); return c.length === 4 ? c : ''; };
+const hashTv = () => /-tv$/i.test(location.hash);
+const setHash = (c, tv) => history.replaceState(null, '', c ? `#${c}${tv ? '-tv' : ''}` : location.pathname + location.search);
 
 /** Po odświeżeniu strony wracamy tam, gdzie byliśmy: do własnego pokoju, na swoje miejsce albo do formularza. */
 function boot() {
   const code = hashCode();
   const profile = loadProfile();
   const host = savedHostRoom();
+  if (code && hashTv()) return { at: 'room', session: new ClientSession(code, null, { tv: true }) };
   if (code && host?.room.code === code && profile) return { at: 'room', session: new HostSession(profile, host) };
   if (code && profile && store.get(`seat:${code}`, null)) return { at: 'room', session: new ClientSession(code, profile) };
   if (code) return { at: 'join', code };
@@ -31,13 +34,15 @@ function App() {
   const ref = useRef(s);
   ref.current = s;
   useEffect(() => { window.scrollTo(0, 0); }, [s.at]);
+  // Pokój przeszedł do nowego gospodarza: ekran idzie za nim.
+  useEffect(() => s.session?.on((ev) => { if (ev.t === 'moved') { setHash(ev.session.code, ev.session.tv); setS({ at: 'room', session: ev.session }); } }), [s.session]);
 
   // Ktoś wkleił link do innego pokoju w otwartej karcie.
   useEffect(() => {
     const onHash = () => {
       const code = hashCode();
       const now = ref.current;
-      if (now.session) { if (code !== now.session.code) { setHash(now.session.code); setQuit(true); } } else if (code) setS({ at: 'join', code });
+      if (now.session) { if (code !== now.session.code) { setHash(now.session.code, now.session.tv); setQuit(true); } } else if (code) setS({ at: 'join', code });
     };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
@@ -45,16 +50,16 @@ function App() {
 
   const home = () => { setHash(''); setS({ at: 'home' }); };
   const exit = () => { ref.current.session?.leave(); home(); };
-  const enter = (session) => { setHash(session.code); setS({ at: 'room', session }); };
+  const enter = (session) => { setHash(session.code, session.tv); setS({ at: 'room', session }); };
   const go = (to) => (to === 'resume' ? enter(new HostSession(loadProfile() || { nick: 'Gospodarz', avatar: 'lis' }, savedHostRoom())) : setS({ at: to }));
 
   let screen;
   if (s.at === 'room') screen = html`<${Online} session=${s.session} exit=${exit} />`;
   else if (s.at === 'solo') screen = html`<${Solo} exit=${home} />`;
   else if (s.at === 'create') screen = html`<${Entry} key="create" mode="create" back=${home} done=${(p) => enter(new HostSession(p))} />`;
-  else if (s.at === 'join') screen = html`<${Entry} key=${`join${s.code}`} mode="join" code=${s.code} back=${home} done=${(p, code) => enter(new ClientSession(code, p))} />`;
+  else if (s.at === 'join') screen = html`<${Entry} key=${`join${s.code}`} mode="join" code=${s.code} back=${home} done=${(p, code, tv) => enter(new ClientSession(code, p, { tv }))} />`;
   else screen = html`<${Home} go=${go} resume=${savedHostRoom()} forget=${() => { forgetHostRoom(); kick((n) => n + 1); }} />`;
-  return html`<${ArtDefs} /><${Sky} />${screen}<${Toasts} />${quit && s.session && html`<${Confirm} title="Wyjść z pokoju?" text=${s.session.isHost ? 'Jesteś gospodarzem. Pokój zamknie się dla wszystkich.' : 'Twoje punkty przepadną.'} yes="Wyjdź" no="Zostaję" close=${() => setQuit(false)} onYes=${exit} />`}`;
+  return html`<${ArtDefs} /><${Sky} />${screen}<${Toasts} />${quit && s.session && html`<${Confirm} title="Wyjść z pokoju?" text=${s.session.isHost ? 'Jesteś gospodarzem. Pokój zamknie się dla wszystkich.' : s.session.tv ? 'Ten ekran przestanie pokazywać grę.' : 'Twoje punkty przepadną.'} yes="Wyjdź" no="Zostaję" close=${() => setQuit(false)} onYes=${exit} />`}`;
 }
 
 watchKeyboard();
