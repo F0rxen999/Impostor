@@ -10,4 +10,4 @@ export const BROKERS = globalThis.IMPOSTOR_BROKERS ?? [
 ];
 
 // Zmień przy niekompatybilnej zmianie protokołu: stare i nowe wersje nie będą się mieszać.
-export const PROTOCOL = 'impostor-lisek-2';
+export const PROTOCOL = 'impostor-2.1';

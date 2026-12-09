@@ -12,7 +12,8 @@ import { store } from './store.js';
 import { cleanNick } from './room.js';
 import { sfx, buzz } from './sound.js';
 
-const DEFAULT_CREW = ['Pizdel', 'Brzydal', 'Lisek'];
+// Puste miejsca: kto nie wpisze nicka, gra jako „Gracz 1”, „Gracz 2”…
+const DEFAULT_CREW = ['', '', ''];
 const freshMatch = () => ({ rounds: 0, stats: {}, over: false });
 const TTL = 2 * 60 * 60 * 1000;
 
@@ -49,7 +50,7 @@ export function Solo({ exit }) {
   const saveSettings = (s) => { setSettings(s); store.saveSettings(s); };
 
   const start = () => {
-    const players = st.players.map((p) => ({ ...p, nick: cleanNick(p.nick) })).filter((p) => p.nick);
+    const players = st.players.map((p, i) => ({ ...p, nick: cleanNick(p.nick) || `Gracz ${i + 1}` }));
     if (players.length < MIN_PLAYERS) { toast(`Wpisz co najmniej ${MIN_PLAYERS} graczy.`); return; }
     if (new Set(players.map((p) => p.nick.toLocaleLowerCase('pl'))).size < players.length) { toast('Dwie osoby mają ten sam nick. Zmień jeden.'); return; }
     const problem = settingsProblem(settings);
@@ -95,7 +96,7 @@ function Setup({ st, up, settings, setSettings, start, exit }) {
   const list = useRef();
   const edit = (id, nick) => up({ players: st.players.map((p) => (p.id === id ? { ...p, nick, avatar: (() => { const a = avatarForNick(nick); return a && !st.players.some((x) => x.id !== id && x.avatar === a) ? a : p.avatar; })() } : p)) });
   const add = () => { up({ players: [...st.players, newPlayer('', st.players)] }); setTimeout(() => list.current?.querySelector('li:last-child input')?.focus(), 30); };
-  const named = st.players.filter((p) => p.nick.trim()).length;
+  const named = st.players.length;
   const swap = (p) => { const free = AVATAR_IDS.filter((a) => a === p.avatar || !st.players.some((x) => x.avatar === a)); up({ players: st.players.map((x) => (x.id === p.id ? { ...x, avatar: free[(free.indexOf(p.avatar) + 1) % free.length] } : x)) }); sfx.tap(); };
   return html`<main class="entry">
     <${Scene} size="small"><div class="bar"><${IconBtn} icon="back" label="Wróć" onClick=${exit} /><span class="bar-right"><${OptionsBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setHelp(true)} /></span></div>

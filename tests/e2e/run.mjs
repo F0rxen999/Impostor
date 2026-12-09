@@ -53,6 +53,7 @@ try {
   const solo = await device('Solo');
   await solo.goto(URL_);
   await btn(solo, 'Graj na jednym telefonie').click();
+  await solo.getByLabel('Nick gracza 1').fill('Lisek');
   await btn(solo, 'Dodaj gracza').click();
   await solo.getByLabel('Nick gracza 4').fill('lisek');
   await btn(solo, 'Rozdaj karty').click();

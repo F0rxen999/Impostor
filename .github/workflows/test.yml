@@ -1,0 +1,28 @@
+# Testy przy każdym pull requeście i wypchnięciu na main.
+name: Testy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Testy jednostkowe i sieciowe
+        run: npm test
+      - name: Pełna gra w przeglądarkach
+        run: npm run test:e2e
+      - name: Pełna gra bez animacji
+        run: npm run test:e2e
+        env:
+          CALM: '1'
