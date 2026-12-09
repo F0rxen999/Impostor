@@ -2,7 +2,7 @@
 
 # Impostor
 
-Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowanie dla 3–12 osób, by Lisek & Gemini.
+Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowanie dla 3–12 osób, by Claude.
 
 **Graj: https://f0rxen999.github.io/Impostor/**
 

@@ -40,7 +40,7 @@ export function Home({ go, resume, forget }) {
       <${Btn} icon="users" cls="huge" onClick=${() => go('create')}>Stwórz pokój<//>
       <${Btn} kind="paper" icon="link" onClick=${() => go('join')}>Dołącz z kodem<//>
       <${Btn} kind="ghost" icon="phone" onClick=${() => go('solo')}>Graj na jednym telefonie<//>
-      <p class="credits">3 do 12 graczy. Bez kont i instalacji.<br />by Lisek & Gemini</p>
+      <p class="credits">3 do 12 graczy. Bez kont i instalacji.<br />by Claude</p>
     </div>
     ${help && html`<${Help} close=${() => setHelp(false)} />`}
   </main>`;
