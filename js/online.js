@@ -245,7 +245,7 @@ function End({ v, act, isHost }) {
 }
 
 function Finale({ v, act, isHost }) {
-  return html`<${Podium} data=${v.podium} players=${v.players} />
+  return html`<${Podium} data=${v.podium} players=${v.players} tv=${v.tv} />
     <div class="col tail">${!v.tv && html`<${Reactions} act=${act} />`}<div class="actions stick">${isHost ? html`<${Btn} icon="refresh" disabled=${!!v.problem} onClick=${() => act({ t: 'start' })}>Nowy mecz<//><${Btn} kind="ghost" onClick=${() => act({ t: 'lobby' })}>Wróć do lobby<//>` : html`<p class="waitline">Nowy mecz zacznie ${v.players.find((p) => p.id === v.host)?.nick}.</p>`}</div></div>`;
 }
 

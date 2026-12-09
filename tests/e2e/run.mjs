@@ -83,6 +83,9 @@ try {
   await btn(solo, 'Słabe hasło').click();
   await btn(solo, /pokaż podium/).click();
   await solo.getByText('Mistrz kamuflażu').waitFor();
+  const [png] = await Promise.all([solo.waitForEvent('download'), btn(solo, 'Wyślij wynik jako obrazek').click()]);
+  assert.equal(png.suggestedFilename(), 'impostor-wynik.png');
+  if (shots) await png.saveAs(`${shots}/match-image.png`);
   await btn(solo, 'Opcje').click();
   await solo.getByText('1 hasło już nie wypadnie').waitFor();
   const calm = () => solo.evaluate(() => document.documentElement.classList.contains('calm'));
