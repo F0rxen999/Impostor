@@ -1,0 +1,48 @@
+// Ekran wyniku, wspólny dla obu trybów.
+import { html, useEffect } from '../vendor/preact-htm.js';
+import { WILD } from './engine.js';
+import { Icon } from './icons.js';
+import { Avatar, Sheep } from './art.js';
+import { Scene, count } from './ui.js';
+import { sfx } from './sound.js';
+
+const TEXT = {
+  caught: ['Mamy lisa!', 'Stado wygrywa, impostor złapany.'],
+  guessed: ['Lis się wywinął', 'Impostor wpadł, ale odgadł hasło i kradnie wygraną.'],
+  wrong: ['Zły trop', 'Wyleciał ktoś niewinny. Impostor wygrywa.'],
+  tie: ['Nikt nie wyleciał', 'Głosy się rozłożyły i impostor zostaje na wolności.'],
+  partial: ['Jeden uciekł', 'Nie złapaliście wszystkich impostorów.'],
+  jester: ['Błazen was ograł', 'Chciał wylecieć i wyleciał. Wygrywa tylko on.'],
+  'shot-hit': ['Celny strzał!', 'Snajper trafił impostora. Stado wygrywa.'],
+  'shot-miss': ['Pudło', 'Snajper trafił niewinnego. Impostor wygrywa.'],
+};
+
+/** Im więcej zdemaskowanych, tym mniejsze portrety. */
+export const faceSize = (n) => [148, 148, 112, 84][n];
+
+export function Result({ r, players, scores }) {
+  const by = (id) => players.find((p) => p.id === id) || { nick: 'Ktoś', avatar: 'duch' };
+  const [title, sub] = TEXT[r.reason];
+  const good = r.winner === 'crew';
+  useEffect(() => { const t = setTimeout(() => (good ? sfx.win() : sfx.lose()), 900); return () => clearTimeout(t); }, []);
+  const w = r.wild && WILD[r.wild.kind];
+  const votes = r.votes && Object.entries(r.votes).filter(([, t]) => t.length);
+  const guesses = Object.entries(r.guesses || {});
+  return html`
+    <${Scene} night=${!good} size="big">
+      <div class="unmask">${r.impostors.map((id) => html`<figure key=${id}><${Avatar} id=${by(id).avatar} size=${faceSize(r.impostors.length)} bare /><figcaption>${by(id).nick}</figcaption></figure>`)}</div>
+      ${good && html`<div class="cheer" aria-hidden="true">${[0, 1, 2].map((i) => html`<${Sheep} key=${i} />`)}</div>`}
+    <//>
+    <div class="col result">
+      <header class="result-head"><h1>${title}</h1><p>${sub}</p></header>
+      <div class="paper word-paper"><small>${r.word.cat}</small><b>${r.word.w}</b>
+        ${r.decoy ? html`<span>Impostor miał: <strong>${r.decoy.w}</strong></span>` : html`<span>${[r.word.h && `podpowiedź: ${r.word.h}`, r.word.e].filter(Boolean).join(' ')}</span>`}</div>
+      <ul class="facts">
+        ${r.shot && html`<li><${Icon} n="crosshair" /><span><b>${by(r.shot.by).nick}</b> strzela w: <b>${by(r.shot.target).nick}</b></span></li>`}
+        ${guesses.map(([id, g]) => html`<li key=${id}><${Icon} n=${g.ok ? 'check' : 'x'} /><span><b>${by(id).nick}</b> ${g.text ? html`zgaduje: „${g.text}”` : g.ok ? 'odgaduje hasło' : 'nie odgaduje hasła'}</span></li>`)}
+        ${w && html`<li><${Icon} n=${w.icon} /><span><b>${by(r.wild.owner).nick}</b>: ${w.name}${r.wild.target ? html` (${r.wild.kind === 'lawyer' ? 'klient' : 'alibi'}: ${by(r.wild.target).nick})` : ''}</span></li>`}
+      </ul>
+      ${votes?.length > 0 && html`<section><h2>Kto na kogo</h2><ul class="ballots">${votes.map(([id, t]) => html`<li key=${id}><${Avatar} id=${by(id).avatar} size=${34} /><span>${by(id).nick}</span><${Icon} n="vote" size=${18} /><span class=${t.every((x) => r.impostors.includes(x)) ? 'hit' : ''}>${t.map((x) => by(x).nick).join(', ')}</span></li>`)}</ul></section>`}
+      <section><h2>Punkty</h2><ol class="board">${[...scores].sort((a, b) => b.score - a.score).map((p) => html`<li key=${p.id}><${Avatar} id=${p.avatar} size=${42} /><span>${p.nick}</span>${r.pts[p.id] > 0 && html`<em>+${r.pts[p.id]}</em>`}<b aria-label=${count(p.score, 'punkt', 'punkty', 'punktów')}>${p.score}</b></li>`)}</ol></section>
+    </div>`;
+}
