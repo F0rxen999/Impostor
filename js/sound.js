@@ -8,7 +8,7 @@ function audio() {
   if (!on) return null;
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   } catch { return null; }
 }
@@ -70,6 +70,13 @@ export const sfx = {
   bleat: () => bleat(0.85 + Math.random() * 0.35),
 };
 
-export const buzz = (ms) => { try { if (on && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch { /* bez wibracji */ } };
+let shake = store.get('buzz', true);
+export const buzz = (ms) => { try { if (shake && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(ms); } catch { /* bez wibracji */ } };
+export const buzzOn = () => shake;
+export const setBuzz = (v) => { shake = v; store.set('buzz', v); buzz(40); };
+
+// iOS i Android pozwalają uruchomić dźwięk tylko w trakcie dotknięcia, a po rozmowie telefonicznej usypiają go znowu.
+for (const ev of ['pointerup', 'keydown']) addEventListener(ev, () => { if (on && ctx?.state !== 'running') audio(); }, { passive: true });
+
 export const soundOn = () => on;
 export const setSound = (v) => { on = v; store.set('sound', v); if (v) sfx.tap(); };

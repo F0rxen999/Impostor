@@ -2,7 +2,7 @@
 
 # Impostor
 
-Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowanie dla 3–12 osób, by Lisek & Gemini.
+Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowanie dla 3–12 osób, by Claude.
 
 **Graj: https://f0rxen999.github.io/Impostor/**
 
@@ -13,9 +13,11 @@ Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowan
 
 ## Co jest w środku
 
-- Ponad 900 haseł w 18 kategoriach i własne hasła.
+- Ponad 1000 haseł w 18 kategoriach i własne hasła. Kciuk w dół po rundzie i hasło już nie wypadnie.
 - 1–3 impostorów, podpowiedź słowna, emoji albo żadna.
-- Tryb w ciemno: impostor dostaje inne hasło i nie wie, że to on.
+- Gotowe zestawy zasad: Klasyk, Chaos, W ciemno.
+- Tryb w ciemno: impostor dostaje podobne hasło (Pizza i Zapiekanka) i nie wie, że to on.
+- Mecz do ustalonej liczby punktów albo rund, z podium i tytułami.
 - Dzikie karty: Snajper, Błazen, Niemowa, Adwokat, Detektyw, Burmistrz.
 - Tajne głosowanie, ostatnia szansa dla złapanego impostora, punkty między rundami.
 - Czat, reakcje, powrót na swoje miejsce po zerwaniu połączenia lub odświeżeniu strony.
@@ -41,6 +43,8 @@ Hasło | podpowiedź | emoji
 
 Podpowiedź i emoji widzi impostor, więc mają naprowadzać, a nie zdradzać. `npm test` wyłapie powtórki i braki.
 
+Do trybu w ciemno hasło potrzebuje bliźniaka: dopisz je do którejś grupy w `js/pairs.js`.
+
 ## Rozwijanie
 
 Nie ma budowania: edytujesz pliki i odświeżasz stronę.
@@ -59,10 +63,11 @@ npm run test:e2e     # cztery przeglądarki grają całą grę (raz wcześniej: 
 | `js/net.js`, `js/mqtt.js` | połączenia i szyfrowanie |
 | `js/session.js` | łączy pokój z siecią |
 | `js/online.js`, `js/solo.js`, `js/home.js` | ekrany |
-| `js/art.js` | postacie i owce, rysowane w SVG |
+| `js/art.js`, `js/sky.js` | postacie, logo i krajobraz, rysowane w SVG |
+| `js/motion.js`, `js/keyboard.js` | animacje i klawiatura na iPhonie |
 
-Dodając nowy plik, dopisz go też do listy w `sw.js`, inaczej nie będzie go w wersji bez internetu.
+Dodając nowy plik, dopisz go też do listy w `sw.js` (i do `modulepreload` w `index.html`), inaczej nie będzie go w wersji bez internetu.
 
 ## Cudze klocki
 
-[Preact](https://preactjs.com) (MIT) z [htm](https://github.com/developit/htm) (Apache-2.0), [uqr](https://github.com/unjs/uqr) (MIT), ikony [Lucide](https://lucide.dev) (ISC), fonty Rammetto One i Gabarito (OFL 1.1).
+[Preact](https://preactjs.com) (MIT) z [htm](https://github.com/developit/htm) (Apache-2.0), [uqr](https://github.com/unjs/uqr) (MIT), ikony [Lucide](https://lucide.dev) (ISC), fonty Bricolage Grotesque i Gabarito (OFL 1.1).

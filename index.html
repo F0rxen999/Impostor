@@ -5,7 +5,7 @@
 <title>Impostor: gra w hasła i blefowanie</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="Wszyscy znają hasło, jeden tylko udaje. Imprezowa gra dla 3–12 osób: online w pokoju z kodem albo na jednym telefonie. Bez kont i instalacji.">
-<meta name="theme-color" content="#ffc9d6">
+<meta name="theme-color" content="#e6a284">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Impostor">
 <meta property="og:description" content="Wszyscy znają hasło. Jeden tylko udaje. Wbijaj do pokoju!">
@@ -13,12 +13,43 @@
 <meta property="og:url" content="https://f0rxen999.github.io/Impostor/">
 <meta property="og:locale" content="pl_PL">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Impostor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="preload" href="fonts/rammetto-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<style>.boot { min-height: 100dvh; display: grid; place-items: center; padding: 24px; text-align: center; color: #fffdf7; }</style>
+<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" fetchpriority="low" href="js/app.js">
+<link rel="modulepreload" fetchpriority="low" href="js/art.js">
+<link rel="modulepreload" fetchpriority="low" href="js/avatars.js">
+<link rel="modulepreload" fetchpriority="low" href="js/config.js">
+<link rel="modulepreload" fetchpriority="low" href="js/engine.js">
+<link rel="modulepreload" fetchpriority="low" href="js/help.js">
+<link rel="modulepreload" fetchpriority="low" href="js/home.js">
+<link rel="modulepreload" fetchpriority="low" href="js/icons.js">
+<link rel="modulepreload" fetchpriority="low" href="js/keyboard.js">
+<link rel="modulepreload" fetchpriority="low" href="js/motion.js">
+<link rel="modulepreload" fetchpriority="low" href="js/mqtt.js">
+<link rel="modulepreload" fetchpriority="low" href="js/net.js">
+<link rel="modulepreload" fetchpriority="low" href="js/online.js">
+<link rel="modulepreload" fetchpriority="low" href="js/pairs.js">
+<link rel="modulepreload" fetchpriority="low" href="js/result.js">
+<link rel="modulepreload" fetchpriority="low" href="js/room.js">
+<link rel="modulepreload" fetchpriority="low" href="js/session.js">
+<link rel="modulepreload" fetchpriority="low" href="js/settings.js">
+<link rel="modulepreload" fetchpriority="low" href="js/sky.js">
+<link rel="modulepreload" fetchpriority="low" href="js/solo.js">
+<link rel="modulepreload" fetchpriority="low" href="js/sound.js">
+<link rel="modulepreload" fetchpriority="low" href="js/store.js">
+<link rel="modulepreload" fetchpriority="low" href="js/ui.js">
+<link rel="modulepreload" fetchpriority="low" href="js/words.js">
+<link rel="modulepreload" fetchpriority="low" href="vendor/preact-htm.js">
+<link rel="modulepreload" fetchpriority="low" href="vendor/uqr.js">
+<style>body { background: #10332b; margin: 0; } .boot { min-height: 100dvh; display: grid; place-items: center; padding: 24px; text-align: center; color: #fffdf7; }</style>
 </head>
 <body>
 <div id="app"><div class="boot"><p id="boot">Zaganiam owce…</p></div></div>

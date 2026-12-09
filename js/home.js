@@ -1,9 +1,7 @@
 import { html, useState, useRef } from '../vendor/preact-htm.js';
-import { Sheep } from './art.js';
-import { Icon } from './icons.js';
+import { Sheep, Mark, Avatar } from './art.js';
 import { AVATAR_IDS, avatarForNick } from './avatars.js';
-import { Btn, IconBtn, SoundBtn, AvatarPicker, Scene } from './ui.js';
-import { Avatar } from './art.js';
+import { Btn, IconBtn, OptionsBtn, AvatarPicker, Scene } from './ui.js';
 import { Help } from './help.js';
 import { store } from './store.js';
 import { cleanNick } from './room.js';
@@ -32,8 +30,8 @@ export function Home({ go, resume, forget }) {
   const [help, setHelp] = useState(false);
   return html`<main class="home">
     <${Scene} size="hero">
-      <div class="home-top"><${SoundBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setHelp(true)} /></div>
-      <h1 class="logo">Impostor</h1>
+      <div class="home-top"><${OptionsBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setHelp(true)} /></div>
+      <div class="brand"><${Mark} size=${104} /><h1 class="logo">Impostor</h1></div>
       <p class="tagline">Wszyscy znają hasło. Jeden tylko udaje.</p>
       <${Flock} />
     <//>
@@ -42,7 +40,7 @@ export function Home({ go, resume, forget }) {
       <${Btn} icon="users" cls="huge" onClick=${() => go('create')}>Stwórz pokój<//>
       <${Btn} kind="paper" icon="link" onClick=${() => go('join')}>Dołącz z kodem<//>
       <${Btn} kind="ghost" icon="phone" onClick=${() => go('solo')}>Graj na jednym telefonie<//>
-      <p class="credits">3 do 12 graczy. Bez kont i instalacji.<br />by Lisek & Gemini</p>
+      <p class="credits">3 do 12 graczy. Bez kont i instalacji.<br />by Claude</p>
     </div>
     ${help && html`<${Help} close=${() => setHelp(false)} />`}
   </main>`;
@@ -50,6 +48,7 @@ export function Home({ go, resume, forget }) {
 
 export const loadProfile = () => {
   const p = store.get('profile', null);
+  if (p?.avatar === 'zombie') p.avatar = 'goblin';
   return p && typeof p.nick === 'string' ? { nick: cleanNick(p.nick), avatar: AVATAR_IDS.includes(p.avatar) ? p.avatar : 'lis' } : null;
 };
 
@@ -81,4 +80,3 @@ export function Entry({ mode, code: given, back, done }) {
     </form>
   </main>`;
 }
-export { Icon };

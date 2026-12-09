@@ -2,9 +2,12 @@
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import { Icon } from './icons.js';
 import { Avatar } from './art.js';
+import { isCalm, setMotion, systemCalm } from './motion.js';
+import { store } from './store.js';
+export { Scene } from './sky.js';
 import { WILD } from './engine.js';
 import { AVATARS } from './avatars.js';
-import { sfx, soundOn, setSound } from './sound.js';
+import { sfx, soundOn, setSound, buzzOn, setBuzz } from './sound.js';
 
 export const plural = (n, one, few, many) => {
   if (n === 1) return one;
@@ -47,18 +50,29 @@ export const Stepper = ({ label, note, value, text, min, max, step, set }) => ht
       <${IconBtn} icon="plus" label=${`${label}: więcej`} disabled=${value >= max} onClick=${() => set(Math.min(max, value + step))} />
     </div></div>`;
 
+/** Zamyka okienko, w którym siedzi kliknięty element, razem z animacją wyjścia. */
+export const dismiss = (e) => e.currentTarget.closest('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+
 /** Okienko na natywnym <dialog>: fokus, Esc i czytniki ekranu działają same. */
 export function Sheet({ title, close, children, cls = '' }) {
   const ref = useRef();
   useEffect(() => { const d = ref.current; if (!d.open) d.showModal(); return () => d.close(); }, []);
-  return html`<dialog ref=${ref} class=${`sheet ${cls}`} aria-label=${title} onCancel=${(e) => { e.preventDefault(); close(); }} onClick=${(e) => { if (e.target === ref.current) close(); }}>
-    <div class="sheet-in"><header><h2>${title}</h2><${IconBtn} icon="x" label="Zamknij" onClick=${close} /></header>${children}</div>
+  const leave = () => {
+    if (isCalm()) { close(); return; }
+    if (ref.current.classList.contains('leaving')) return;
+    ref.current.classList.add('leaving');
+    setTimeout(close, 190);
+  };
+  // Zamyka kliknięcie w tło, ale nie przeciągnięcie palcem z wnętrza okienka na tło.
+  const outside = useRef(false);
+  return html`<dialog ref=${ref} class=${`sheet ${cls}`} aria-label=${title} onCancel=${(e) => { e.preventDefault(); leave(); }} onPointerDown=${(e) => { outside.current = e.target === ref.current; }} onClick=${(e) => { if (outside.current && e.target === ref.current) leave(); }}>
+    <div class="sheet-in"><header><h2>${title}</h2><${IconBtn} icon="x" label="Zamknij" onClick=${leave} /></header>${children}</div>
   </dialog>`;
 }
 
 export const Confirm = ({ title, text, yes, no = 'Wróć', onYes, close, danger = true }) => html`
   <${Sheet} title=${title} close=${close}><p>${text}</p>
-    <div class="actions"><${Btn} kind=${danger ? 'danger' : 'main'} onClick=${() => { close(); onYes(); }}>${yes}<//><${Btn} kind="ghost" onClick=${close}>${no}<//></div>
+    <div class="actions"><${Btn} kind=${danger ? 'danger' : 'main'} onClick=${() => { close(); onYes(); }}>${yes}<//><${Btn} kind="ghost" onClick=${dismiss}>${no}<//></div>
   <//>`;
 
 // ---------- powiadomienia ----------
@@ -77,30 +91,18 @@ export function Toasts() {
   return html`<div class="toasts" ref=${ref} popover="manual" role="status" aria-live="polite">${list.map((t) => html`<div class="toast" key=${t.id}>${t.text}</div>`)}</div>`;
 }
 
-// ---------- scena: pastwisko, nad którym zachodzi słońce ----------
-const SKY = [[0, [255, 201, 214]], [0.45, [255, 190, 150]], [0.75, [240, 120, 92]], [0.92, [110, 62, 120]], [1, [32, 38, 92]]];
-function skyAt(t) {
-  const i = Math.max(1, SKY.findIndex(([p]) => p >= t));
-  const [p0, a] = SKY[i - 1];
-  const [p1, b] = SKY[i];
-  const k = (t - p0) / (p1 - p0);
-  return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(' ')})`;
-}
-
-/** t: 0 = południe, 1 = słońce zaszło. */
-export const Scene = ({ t = 0, night = false, size = '', children }) => html`
-  <div class=${`scene ${size} ${night ? 'night' : ''}`} style=${{ '--sky': night ? 'rgb(32 38 92)' : skyAt(Math.min(1, t)), '--t': t }}>
-    ${night ? html`<div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>` : html`<div class="sun" aria-hidden="true"></div>`}
-    <svg class="hills" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
-      <path class="hill-far" d="M0 100C140 30 320 20 480 80S760 130 900 80S1110 30 1200 80V220H0Z" /><path class="hill-mid" d="M0 150C180 90 380 80 620 140S1020 170 1200 110V220H0Z" /><path class="hill-near" d="M0 190Q280 140 600 180T1200 170V220H0Z" />
-    </svg>
-    <div class="scene-in">${children}</div>
-  </div>`;
-
-/** Odświeża komponent tak długo, jak leci czas; `left()` zwraca milisekundy. */
+// ---------- czas ----------
+/** Odświeża komponent dokładnie wtedy, gdy zmienia się sekunda na zegarze; `left()` zwraca milisekundy. */
 export function useLeft(left) {
   const [, kick] = useState(0);
-  useEffect(() => { const i = setInterval(() => kick((n) => n + 1), 200); return () => clearInterval(i); }, []);
+  const fn = useRef();
+  fn.current = left;
+  useEffect(() => {
+    let id;
+    const next = () => { id = setTimeout(() => { kick((n) => n + 1); next(); }, ((fn.current() || 0) % 1000 || 1000) + 8); };
+    next();
+    return () => clearTimeout(id);
+  }, []);
   return left();
 }
 
@@ -108,6 +110,24 @@ export function useLeft(left) {
 export function useTicking(ms, active = true) {
   const s = Math.ceil((ms ?? 1e9) / 1000);
   useEffect(() => { if (active && s <= 10 && s > 0) sfx.tick(); }, [s, active]);
+}
+
+/** Liczba, która dolicza się na oczach. */
+export function CountUp({ from, to, wait = 0 }) {
+  const [n, set] = useState(isCalm() ? to : from);
+  useEffect(() => {
+    if (isCalm() || from === to) { set(to); return undefined; }
+    let raf;
+    const start = performance.now() + wait;
+    const step = (now) => {
+      const k = Math.min(1, Math.max(0, (now - start) / 700));
+      set(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to]);
+  return n;
 }
 
 // ---------- karta z rolą ----------
@@ -151,9 +171,18 @@ export const AvatarPicker = ({ value, set, taken = [] }) => html`
   <div class="avatars" role="group" aria-label="Wybierz postać">${Object.entries(AVATARS).map(([id, name]) => html`
     <button type="button" key=${id} class=${id === value ? 'on' : ''} aria-label=${name} aria-pressed=${id === value} disabled=${id !== value && taken.includes(id)} onClick=${() => { sfx.tap(); set(id); }}><${Avatar} id=${id} size=${58} /></button>`)}</div>`;
 
-export function SoundBtn() {
-  const [on, set] = useState(soundOn());
-  return html`<${IconBtn} icon=${on ? 'sound' : 'soundoff'} label=${on ? 'Wycisz dźwięki' : 'Włącz dźwięki'} onClick=${() => { setSound(!on); set(!on); }} />`;
+/** Dźwięk, ruch i odrzucone hasła, czyli ustawienia tego urządzenia, a nie zasad gry. */
+export function OptionsBtn() {
+  const [open, setOpen] = useState(false);
+  const [, kick] = useState(0);
+  const on = (fn) => (v) => { fn(v); kick((n) => n + 1); };
+  const blocked = store.get('blocked', []);
+  return html`<${IconBtn} icon="gear" label="Opcje" onClick=${() => setOpen(true)} />${open && html`<${Sheet} title="Opcje" close=${() => setOpen(false)}>
+    <div><${Switch} label="Dźwięki" on=${soundOn()} set=${on(setSound)} />
+    ${'vibrate' in navigator && html`<${Switch} label="Wibracje" on=${buzzOn()} set=${on(setBuzz)} />`}
+    <${Switch} label="Animacje" note=${systemCalm() ? 'Twój system ma je wyłączone, ale tu możesz je włączyć' : null} on=${!isCalm()} set=${on(setMotion)} />
+    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
+    <div class="actions"><${Btn} onClick=${dismiss}>Gotowe<//></div><//>`}`;
 }
 
 /** Nie daje telefonowi zgasnąć w trakcie gry. */

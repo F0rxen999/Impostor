@@ -23,10 +23,10 @@ class Base {
 
   on(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
   emit(ev) { this.subs.forEach((fn) => fn(ev)); }
-  setView(v) { this.view = v; this.recvAt = performance.now(); this.emit({ t: 'view' }); }
+  setView(v) { this.view = v; this.recvAt = Date.now(); this.emit({ t: 'view' }); }
   setStatus(s) { this.status = s; this.emit({ t: 'status' }); }
   /** Ile milisekund zostało. Liczone lokalnie, więc różnice zegarów nie mają znaczenia. */
-  left() { return this.view?.left == null ? null : Math.max(0, this.view.left - (performance.now() - this.recvAt)); }
+  left() { return this.view?.left == null ? null : Math.max(0, this.view.left - (Date.now() - this.recvAt)); }
 }
 
 export class HostSession extends Base {
@@ -41,6 +41,7 @@ export class HostSession extends Base {
       this.token = randomId(16);
       this.room.settings = { ...this.room.settings, ...store.settings() };
       this.room.memory.used = store.get('used', []);
+      this.room.memory.blocked = store.get('blocked', []);
     }
     this.net = new HostNet(this.code, {
       message: (link, m) => this.receive(link, m),
@@ -55,6 +56,9 @@ export class HostSession extends Base {
     }
     this.id = this.room.join(this.token, profile.nick, profile.avatar).id;
     this.timer = setInterval(() => this.room.tick(), 250);
+    this.onHide = () => this.flush();
+    globalThis.addEventListener?.('pagehide', this.onHide);
+    globalThis.document?.addEventListener('visibilitychange', this.onHide);
   }
 
   linkOf(id) { return [...this.net.links.values()].find((l) => l.data.id === id); }
@@ -76,7 +80,7 @@ export class HostSession extends Base {
     }
     const { id } = link.data;
     if (!id) return;
-    if (m.t === 'sync') { this.show(link); return; }
+    if (m.t === 'sync') { link.data.chatN = null; this.show(link); return; }
     if (m.t === 'leave') { this.net.drop(link, true); this.room.leave(id); return; }
     const err = this.room.act(id, m);
     if (err) this.net.send(link, { t: 'note', text: err });
@@ -84,7 +88,12 @@ export class HostSession extends Base {
 
   show(link) {
     link.data.rev = this.rev = (this.rev || 0) + 1;
-    this.net.send(link, { t: 'view', r: link.data.rev, v: this.room.view(link.data.id) });
+    const { chat, ...v } = this.room.view(link.data.id);
+    // Czat to większość paczki, więc leci tylko wtedy, gdy ktoś coś napisał.
+    const chatN = chat.at(-1)?.n || 0;
+    if (chatN !== link.data.chatN) v.chat = chat;
+    link.data.chatN = v.chatN = chatN;
+    this.net.send(link, { t: 'view', r: link.data.rev, v });
   }
 
   broadcast(ev) {
@@ -103,8 +112,15 @@ export class HostSession extends Base {
     this.save();
   }
 
+  /** Zapis całego pokoju przy każdej literze byłby kosztowny na słabszych telefonach. */
   save() {
-    if (this.bye) return;
+    this.saving ||= setTimeout(() => this.flush(), 300);
+  }
+
+  flush() {
+    clearTimeout(this.saving);
+    this.saving = null;
+    if (this.bye || this.gone) return;
     store.set('host', { at: Date.now(), token: this.token, room: this.room.snapshot() });
     store.set('used', this.room.memory.used);
   }
@@ -114,13 +130,23 @@ export class HostSession extends Base {
       const l = this.linkOf(m.id);
       if (l) this.net.send(l, { t: 'bye', why: 'kicked' });
     }
-    if (m.t === 'settings') store.saveSettings({ ...this.room.settings, ...m.settings });
+    // Lista odrzuconych haseł mogła się zmienić w opcjach.
+    this.room.memory.blocked = store.get('blocked', []);
     const err = this.room.act(this.id, m);
+    if (m.t === 'settings') store.saveSettings(this.room.settings);
+    store.set('blocked', this.room.memory.blocked);
     if (err) this.emit({ t: 'note', text: err });
+  }
+
+  unhook() {
+    clearTimeout(this.saving);
+    globalThis.removeEventListener?.('pagehide', this.onHide);
+    globalThis.document?.removeEventListener('visibilitychange', this.onHide);
   }
 
   retire() {
     if (this.bye) return;
+    this.unhook();
     this.bye = 'elsewhere';
     clearInterval(this.timer);
     this.net.stop();
@@ -129,7 +155,9 @@ export class HostSession extends Base {
   }
 
   leave() {
-    if (this.bye) return;
+    if (this.bye || this.gone) return;
+    this.gone = true;
+    this.unhook();
     this.bc?.close();
     this.broadcast({ t: 'bye', why: 'closed' });
     clearInterval(this.timer);
@@ -150,7 +178,12 @@ export class ClientSession extends Base {
     this.seatKey = key;
     this.net = new ClientNet(code, () => ({ t: 'hello', token: this.token, ...profile }), {
       message: (m) => {
-        if (m.t === 'view') { this.rev = m.r; this.setView(m.v); }
+        if (m.t === 'view') {
+          this.rev = m.r;
+          m.v.chat ||= this.view?.chat || [];
+          if ((m.v.chat.at(-1)?.n || 0) !== m.v.chatN) this.net.send({ t: 'sync' });
+          this.setView(m.v);
+        }
         // Ping niesie numer ostatniego widoku: jeśli jakiś zgubiliśmy, prosimy o świeży.
         else if (m.t === 'ping' || m.t === 'pong') { if (m.r > (this.rev || 0)) this.net.send({ t: 'sync' }); }
         else if (m.t === 'bye') { this.net.stop(); if (m.why !== 'elsewhere') store.del(this.seatKey); this.bye = m.why; this.setStatus('ended'); }

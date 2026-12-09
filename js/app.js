@@ -6,6 +6,9 @@ import { HostSession, ClientSession, savedHostRoom, forgetHostRoom } from './ses
 import { cleanCode } from './net.js';
 import { store } from './store.js';
 import { Toasts, Confirm } from './ui.js';
+import { Sky } from './sky.js';
+import { ArtDefs } from './art.js';
+import { watchKeyboard } from './keyboard.js';
 
 const hashCode = () => { const c = cleanCode(location.hash.slice(1)); return c.length === 4 ? c : ''; };
 const setHash = (c) => history.replaceState(null, '', c ? `#${c}` : location.pathname + location.search);
@@ -51,9 +54,10 @@ function App() {
   else if (s.at === 'create') screen = html`<${Entry} key="create" mode="create" back=${home} done=${(p) => enter(new HostSession(p))} />`;
   else if (s.at === 'join') screen = html`<${Entry} key=${`join${s.code}`} mode="join" code=${s.code} back=${home} done=${(p, code) => enter(new ClientSession(code, p))} />`;
   else screen = html`<${Home} go=${go} resume=${savedHostRoom()} forget=${() => { forgetHostRoom(); kick((n) => n + 1); }} />`;
-  return html`${screen}<${Toasts} />${quit && s.session && html`<${Confirm} title="Wyjść z pokoju?" text=${s.session.isHost ? 'Jesteś gospodarzem. Pokój zamknie się dla wszystkich.' : 'Twoje punkty przepadną.'} yes="Wyjdź" no="Zostaję" close=${() => setQuit(false)} onYes=${exit} />`}`;
+  return html`<${ArtDefs} /><${Sky} />${screen}<${Toasts} />${quit && s.session && html`<${Confirm} title="Wyjść z pokoju?" text=${s.session.isHost ? 'Jesteś gospodarzem. Pokój zamknie się dla wszystkich.' : 'Twoje punkty przepadną.'} yes="Wyjdź" no="Zostaję" close=${() => setQuit(false)} onYes=${exit} />`}`;
 }
 
+watchKeyboard();
 const root = document.getElementById('app');
 root.textContent = '';
 render(html`<${App} />`, root);
