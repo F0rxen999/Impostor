@@ -1,8 +1,9 @@
 // Cztery osobne przeglądarki grają pełną grę przez prawdziwy broker MQTT.
-// npm run test:e2e            (CHROMIUM=/ścieżka, SHOTS=katalog na zrzuty, CALM=1 = system bez animacji)
+// npm run test:e2e            (CHROMIUM=/ścieżka, SHOTS=katalog na zrzuty, CALM=1 = system bez animacji,
+//                              BROWSER=webkit = silnik Safari zamiast Chromium)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { serve } from '../../tools/serve.mjs';
 import { startBroker } from '../broker.mjs';
 
@@ -13,7 +14,9 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const server = await serve(PORT);
 const broker = await startBroker(0);
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit'
+  ? await webkit.launch()
+  : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const errors = [];
 let n = 0;
 

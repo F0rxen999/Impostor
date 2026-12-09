@@ -11,6 +11,9 @@ import { Result, Podium, faceSize } from './result.js';
 import { Help } from './help.js';
 import { sfx, buzz } from './sound.js';
 
+/** Dla czytników ekranu: co się właśnie zaczęło. */
+const PHASE_NAME = { lobby: 'Lobby', deal: 'Rozdanie kart', clues: 'Skojarzenia', talk: 'Dyskusja', vote: 'Głosowanie', guess: 'Ostatnia szansa impostora', result: 'Wynik rundy', podium: 'Koniec meczu' };
+
 const BYE = {
   closed: ['Pokój zamknięty', 'Gospodarz zakończył grę.'],
   kicked: ['Wypadasz z pokoju', 'Gospodarz cię usunął.'],
@@ -87,6 +90,7 @@ export function Online({ session, exit }) {
       ${isHost && !idle && html`<${HostTools} ...${ctx} />`}
     </div>
     <${Chat} ...${ctx} close=${() => setChatOpen(false)} />
+    <p class="sr" aria-live="polite">${v.phase === 'clues' && v.turn === v.me ? 'Twoja kolej' : PHASE_NAME[v.phase]}</p>
     <div class="fx" aria-hidden="true">${fx.map((f) => html`<i key=${f.id} style=${{ left: `${f.x}%` }}>${f.e}<small>${f.nick}</small></i>`)}</div>
     ${session.status === 'lost' && html`<div class="lost" role="status"><${Icon} n="off" /> ${isHost ? 'Brak internetu. Łączę ponownie…' : lostText(session.takeoverInfo?.())}</div>`}
     ${modal === 'help' && html`<${Help} close=${() => setModal(null)} />`}
@@ -167,7 +171,7 @@ function Deal({ v, act, by, nameOf }) {
   const [seen, setSeen] = useState(false);
   const ready = v.ready.includes(v.me);
   return html`<${Scene} size="back" /><div class="col center deal">
-    ${v.role ? html`<${RoleCard} role=${v.role} who=${by(v.me)} nameOf=${nameOf} onSeen=${() => setSeen(true)} />` : html`<h1>Karty rozdane</h1>`}
+    ${v.role ? html`<h1 class="sr">Twoja karta</h1><${RoleCard} role=${v.role} who=${by(v.me)} nameOf=${nameOf} onSeen=${() => setSeen(true)} />` : html`<h1>Karty rozdane</h1>`}
     ${v.role && html`<div class="actions"><${Btn} icon="check" disabled=${!seen || ready} onClick=${() => act({ t: 'ready' })}>${ready ? 'Czekamy na resztę' : 'Zapamiętane'}<//></div>`}
     <${Waiting} ids=${v.order} by=${by} done=${v.ready} /></div>`;
 }
@@ -175,7 +179,7 @@ function Deal({ v, act, by, nameOf }) {
 const Order = ({ v, by }) => html`<ol class="order">${v.order.map((id, i) => {
   const mine = v.clues.filter((c) => c.id === id);
   return html`<li key=${id} class=${`${v.turn === id ? 'now' : ''} ${by(id).online === false ? 'away' : ''}`}><${Avatar} id=${by(id).avatar} size=${44} /><span class="who">${by(id).nick}${id === v.me ? html` <small>ty</small>` : ''}</span>
-    ${v.settings.talk === 'text' ? html`<span class="clues">${mine.map((c) => html`<q key=${c.r}>${c.text}</q>`)}${v.turn === id && html`<i class="typing" aria-label="pisze"><b></b><b></b><b></b></i>`}</span>` : i === 0 ? html`<span class="first">zaczyna</span>` : null}</li>`; })}</ol>`;
+    ${v.settings.talk === 'text' ? html`<span class="clues">${mine.map((c) => html`<q key=${c.r}>${c.text}</q>`)}${v.turn === id && html`<i class="typing" role="img" aria-label="pisze"><b></b><b></b><b></b></i>`}</span>` : i === 0 ? html`<span class="first">zaczyna</span>` : null}</li>`; })}</ol>`;
 
 function Clues({ v, act, by, left, setModal }) {
   const [text, setText] = useState('');
@@ -194,7 +198,7 @@ function Clues({ v, act, by, left, setModal }) {
 function SunClock({ left, total, size }) {
   const ms = useLeft(left);
   useTicking(ms);
-  return html`<${Scene} t=${1 - ms / total} center size=${size}><time class="bigtime" role="timer">${clock(ms)}</time><//>`;
+  return html`<${Scene} t=${1 - ms / total} center size=${size}><h1 class="sr">Dyskusja</h1><time class="bigtime" role="timer">${clock(ms)}</time><//>`;
 }
 
 function Talk({ v, act, by, left, setModal }) {

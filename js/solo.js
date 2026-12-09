@@ -122,6 +122,7 @@ function Deal({ st, up, by, nameOf }) {
   const last = st.idx === st.round.order.length - 1;
   const next = () => { setSeen(false); if (last) up({ step: 'starter' }); else up({ idx: st.idx + 1 }); };
   return html`<${Scene} size="back" /><div class="col center deal">
+    <h1 class="sr">Rozdanie kart</h1>
     <p class="lead">${st.idx === 0 ? 'Telefon bierze' : 'Podaj telefon dalej:'} <b>${p.nick}</b></p>
     <${RoleCard} key=${id} role=${roleFor(st.round, id)} who=${p} nameOf=${nameOf} onSeen=${() => setSeen(true)} />
     <div class="dots" role="img" aria-label=${`Karta ${st.idx + 1} z ${st.round.order.length}`}>${st.round.order.map((x, i) => html`<i key=${x} class=${i < st.idx ? 'done' : i === st.idx ? 'now' : ''}></i>`)}</div>
