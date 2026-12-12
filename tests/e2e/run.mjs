@@ -1,8 +1,9 @@
 // Cztery osobne przeglądarki grają pełną grę przez prawdziwy broker MQTT.
-// npm run test:e2e            (CHROMIUM=/ścieżka, SHOTS=katalog na zrzuty, CALM=1 = system bez animacji)
+// npm run test:e2e            (CHROMIUM=/ścieżka, SHOTS=katalog na zrzuty, CALM=1 = system bez animacji,
+//                              BROWSER=webkit = silnik Safari zamiast Chromium)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import { serve } from '../../tools/serve.mjs';
 import { startBroker } from '../broker.mjs';
 
@@ -13,13 +14,15 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const server = await serve(PORT);
 const broker = await startBroker(0);
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = process.env.BROWSER === 'webkit'
+  ? await webkit.launch()
+  : await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const errors = [];
 let n = 0;
 
 async function device(name, size = { width: 390, height: 800 }) {
   const ctx = await browser.newContext({ viewport: size, reducedMotion: process.env.CALM ? 'reduce' : 'no-preference' });
-  await ctx.addInitScript((url) => { globalThis.IMPOSTOR_BROKERS = [{ url: 'ws://127.0.0.1:1' }, { url }]; }, broker.url);
+  await ctx.addInitScript((url) => { globalThis.IMPOSTOR_BROKERS = [{ url: 'ws://127.0.0.1:1' }, { url }]; globalThis.IMPOSTOR_TAKEOVER = 8000; }, broker.url);
   const page = await ctx.newPage();
   page.setDefaultTimeout(15_000);
   page.on('pageerror', (e) => errors.push(`${name}: ${e}`));
@@ -60,6 +63,7 @@ try {
   await solo.getByText('Dwie osoby mają ten sam nick').waitFor();
   await solo.getByLabel('Nick gracza 4').fill('Zenek');
   await btn(solo, 'Zmień').last().click();
+  await shot(solo, 'rules-mobile');
   await btn(solo, /^W ciemno/).click();
   await solo.locator('.seg span', { hasText: 'Rundy' }).click();
   for (let i = 0; i < 3; i++) await btn(solo, 'Ile rund: mniej').click();
@@ -83,6 +87,9 @@ try {
   await btn(solo, 'Słabe hasło').click();
   await btn(solo, /pokaż podium/).click();
   await solo.getByText('Mistrz kamuflażu').waitFor();
+  const [png] = await Promise.all([solo.waitForEvent('download'), btn(solo, 'Wyślij wynik jako obrazek').click()]);
+  assert.equal(png.suggestedFilename(), 'impostor-wynik.png');
+  if (shots) await png.saveAs(`${shots}/match-image.png`);
   await btn(solo, 'Opcje').click();
   await solo.getByText('1 hasło już nie wypadnie').waitFor();
   const calm = () => solo.evaluate(() => document.documentElement.classList.contains('calm'));
@@ -92,6 +99,29 @@ try {
   await solo.reload();
   assert.equal(await calm(), !process.env.CALM, 'wybór animacji nie przetrwał odświeżenia');
   await solo.context().close();
+
+  step('gospodarz zamyka przeglądarkę i otwiera pokój od nowa ze swojego linku');
+  {
+    const first = await device('Szef');
+    await first.goto(URL_);
+    await btn(first, 'Stwórz pokój').click();
+    await first.getByLabel('Nick').fill('Szef');
+    await btn(first, 'Stwórz pokój').click();
+    const lone = (await first.locator('.code').innerText()).trim();
+    await first.context().close();
+    // Ten sam człowiek, ale inna przeglądarka (np. link otwarty z Messengera): nie ma tu zapisanego pokoju.
+    const again = await device('Szef');
+    await again.goto(`${URL_}#${lone}`);
+    await again.getByLabel('Nick').fill('Szef');
+    await btn(again, 'Wchodzę').click();
+    await btn(again, 'To mój pokój, otwórz go od nowa').click({ timeout: 40_000 });
+    await again.locator('.ticket .code', { hasText: lone }).waitFor();
+    const guest = await device('Gość');
+    await join(guest, lone);
+    await again.locator('.lobby li', { hasText: 'Gość' }).waitFor();
+    await guest.context().close();
+    await again.context().close();
+  }
 
   step('gospodarz tworzy pokój, reszta wchodzi linkiem');
   const host = await device('Lisek', { width: 1280, height: 800 });
@@ -109,6 +139,14 @@ try {
   for (const p of [ala, ola, kuba]) await join(p, code);
   await host.getByText('4 osoby w stadzie').waitFor();
   const all = [host, ala, ola, kuba];
+
+  step('telewizor pokazuje kod i graczy, sam nie gra');
+  const tv = await device('TV', { width: 1280, height: 720 });
+  await tv.goto(`${URL_}#${code}-tv`);
+  await tv.locator('.tv-ticket .qr svg').waitFor();
+  assert.equal((await tv.locator('.tv-ticket .code').innerText()).trim(), code);
+  await tv.getByText('4 osoby w stadzie').waitFor();
+  await shot(tv, 'tv-lobby');
 
   step('czat i reakcje w lobby');
   await btn(ala, 'Czat').click();
@@ -145,6 +183,8 @@ try {
   assert.equal(new Set(crew.map((c) => c.word)).size, 1);
   await shot(crew.find((c) => c.page !== host).page, 'card-word');
   if (imp.page !== host) await shot(imp.page, 'card-imp');
+  await tv.getByText('Karty rozdane').waitFor();
+  assert.equal(await tv.locator('.card-word').count(), 0, 'telewizor widzi kartę');
   for (const p of all) await btn(p, 'Zapamiętane').click();
 
   step('skojarzenia po kolei, hasło zablokowane, jeden odświeża stronę');
@@ -173,7 +213,12 @@ try {
   await ala.waitForFunction(() => !document.querySelector('.lost'), null, { timeout: 30_000 });
   await ola.waitForFunction(() => !document.querySelector('.lost'), null, { timeout: 30_000 });
   await host.waitForFunction(() => !document.querySelector('.order .away'), null, { timeout: 30_000 });
-  for (const p of [ala, ola, kuba]) await btn(p, /Głosujmy już/).click();
+  await btn(ala, /Głosujmy już/).click();
+  // Żółty przycisk „Chcesz głosować” wyjeżdżał poza ekran (łapał style słońca z nieba).
+  const want = await btn(ala, /Chcesz głosować/).boundingBox();
+  assert.ok(want.x >= 0 && want.x + want.width <= 390, `przycisk poza ekranem: ${JSON.stringify(want)}`);
+  await shot(ala, 'want-vote');
+  for (const p of [ola, kuba]) await btn(p, /Głosujmy już/).click();
 
   step('głosowanie na impostora i ostatnia szansa');
   for (const { page } of crew) {
@@ -210,7 +255,8 @@ try {
   await ala.locator('dialog .card').click();
   await shot(ala, 'peek');
   await btn(ala, 'Zamknij').last().click();
-  await host.getByText('Opcje gospodarza').click();
+  await btn(host, 'Opcje gospodarza').click();
+  await shot(host, 'host-tools');
   await btn(host, 'Głosowanie teraz').click();
   const victim = second.find((c) => !c.imp && c.page !== host).page;
   for (const p of all) { if (p === victim) await btn(p, 'Wstrzymuję się').click(); else { await p.locator('.pick', { hasText: victim.who }).click(); await btn(p, /^Głosuję/).click(); } }
@@ -233,7 +279,7 @@ try {
   await btn(late, 'Wchodzę').click();
   await late.getByText('Oglądasz').waitFor();
   await shot(late, 'watching');
-  await host.getByText('Opcje gospodarza').click();
+  await btn(host, 'Opcje gospodarza').click();
   await btn(host, 'Przerwij rundę').click();
   await host.locator('dialog').getByRole('button', { name: 'Przerwij' }).click();
   await btn(host, 'Usuń gracza Spóźniony').click();
@@ -242,9 +288,33 @@ try {
   await btn(kuba, 'Wyjdź').click();
   await kuba.locator('dialog').getByRole('button', { name: 'Wyjdź' }).click();
   await host.getByText('3 osoby w stadzie').waitFor();
-  await btn(host, 'Wyjdź').click();
-  await btn(host, 'Zamknij pokój').click();
-  await ala.getByText('Pokój zamknięty').waitFor();
+
+  step('gospodarz znika: pokój przejmuje Ala, Ola i telewizor idą za nią');
+  assert.equal(await ala.evaluate(() => JSON.parse(localStorage.getItem('impostor2:blocked') || '[]').length), 1, 'odrzucone hasło nie trafiło do ekipy');
+  await host.context().close();
+  await ola.getByText(/pokój przejmie Ala/).waitFor({ timeout: 30_000 });
+  await shot(ola, 'takeover-wait');
+  await ala.getByText(/Gospodarz nie odpowiada|Przenoszę/).first().waitFor({ timeout: 30_000 });
+  await ala.waitForFunction((old) => { const c = document.querySelector('.ticket .code'); return c && c.textContent.trim() !== old; }, code, { timeout: 30_000 });
+  const code2 = (await ala.locator('.ticket .code').innerText()).trim();
+  await ola.getByText('Grę zacznie gospodarz, czyli Ala').waitFor({ timeout: 30_000 });
+  await ola.locator('.lobby li', { hasText: 'Lisek' }).getByText('rozłączony').waitFor();
+  await tv.locator('.tv-ticket .code', { hasText: code2 }).waitFor({ timeout: 40_000 });
+  // Stary link z zaproszeniem dalej działa: prowadzi do nowego pokoju.
+  const newbie = await device('Nowy');
+  await newbie.goto(`${URL_}#${code}`);
+  await newbie.getByLabel('Nick').fill('Nowy');
+  await btn(newbie, 'Wchodzę').click();
+  await newbie.locator('.ticket .code', { hasText: code2 }).waitFor({ timeout: 20_000 });
+  await ala.getByText('Nowy', { exact: true }).waitFor();
+  await btn(ala, 'Czat').click();
+  await ala.getByText('Lisek zniknął. Pokój prowadzi teraz Ala.').waitFor();
+  await btn(ala, 'Zamknij czat').click();
+  await shot(ala, 'takeover-host');
+  await btn(ala, 'Wyjdź').click();
+  await btn(ala, 'Zamknij pokój').click();
+  await ola.getByText('Pokój zamknięty').waitFor();
+  await tv.getByText('Pokój zamknięty').waitFor();
 
   assert.deepEqual(errors, []);
   console.log('OK: cała gra online działa');

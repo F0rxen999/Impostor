@@ -7,9 +7,10 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  unit:
+    name: Jednostkowe i sieciowe
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,12 +18,36 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Testy jednostkowe i sieciowe
-        run: npm test
-      - name: Pełna gra w przeglądarkach
-        run: npm run test:e2e
-      - name: Pełna gra bez animacji
-        run: npm run test:e2e
+      - run: npm test
+
+  e2e:
+    name: Pełna gra (${{ matrix.browser }}${{ matrix.calm && ', bez animacji' || '' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+          - browser: chromium
+            calm: '1'
+          # Silnik Safari: tak gra większość iPhone'ów.
+          - browser: webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e
         env:
-          CALM: '1'
+          BROWSER: ${{ matrix.browser }}
+          CALM: ${{ matrix.calm }}
+          SHOTS: shots
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zrzuty-${{ matrix.browser }}${{ matrix.calm && '-calm' || '' }}
+          path: shots/

@@ -13,6 +13,11 @@ const dec = new TextDecoder();
 
 const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+/** Skrót tokenu gracza. Po przejęciu pokoju nowy gospodarz rozpoznaje graczy po skrótach, a tokenów nie zna. */
+export async function hashToken(token) {
+  const d = await crypto.subtle.digest('SHA-256', enc.encode(`${PROTOCOL}:${token}`));
+  return Array.from(new Uint8Array(d).slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+}
 export const randomId = (n = 12) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 // Bez samogłosek (nie ułożą się brzydkie słowa) i bez liter, które się mylą.

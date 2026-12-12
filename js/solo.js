@@ -57,7 +57,7 @@ export function Solo({ exit }) {
     if (problem) { toast(problem); return; }
     const newMatch = st.match.over;
     if (newMatch) players.forEach((p) => { p.score = 0; });
-    const memory = { used: [...st.memory.used], blocked: store.get('blocked', []), impostors: [...st.memory.impostors] };
+    const memory = { used: [...st.memory.used], blocked: store.get('blocked', []), impostors: [...st.memory.impostors], starters: [...(st.memory.starters || [])] };
     const round = createRound(players.map((p) => p.id), settings, memory);
     setSt({ players, memory, round, rated: 0, match: newMatch ? freshMatch() : st.match, step: 'deal', idx: 0, left: settings.time * 1000, total: settings.time * 1000, running: false, out: [], result: null });
   };
@@ -122,6 +122,7 @@ function Deal({ st, up, by, nameOf }) {
   const last = st.idx === st.round.order.length - 1;
   const next = () => { setSeen(false); if (last) up({ step: 'starter' }); else up({ idx: st.idx + 1 }); };
   return html`<${Scene} size="back" /><div class="col center deal">
+    <h1 class="sr">Rozdanie kart</h1>
     <p class="lead">${st.idx === 0 ? 'Telefon bierze' : 'Podaj telefon dalej:'} <b>${p.nick}</b></p>
     <${RoleCard} key=${id} role=${roleFor(st.round, id)} who=${p} nameOf=${nameOf} onSeen=${() => setSeen(true)} />
     <div class="dots" role="img" aria-label=${`Karta ${st.idx + 1} z ${st.round.order.length}`}>${st.round.order.map((x, i) => html`<i key=${x} class=${i < st.idx ? 'done' : i === st.idx ? 'now' : ''}></i>`)}</div>

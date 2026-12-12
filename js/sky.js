@@ -54,7 +54,8 @@ export function Sky() {
   useLayoutEffect(() => { document.querySelector('meta[name=theme-color]')?.setAttribute('content', THEME[tone]); }, [tone]);
   return html`<div class=${`sky ${tone} ${s.center && !s.night ? 'clocked' : ''}`} aria-hidden="true" style=${{ left: `${s.x}px`, top: `${s.y}px`, width: s.w ? `${s.w}px` : '100%', height: `${s.h}px` }}>
     <i class="sky-dusk" style=${{ opacity: s.night ? 0 : clamp((s.t - 0.2) / 0.5) }}></i><i class="sky-night" style=${{ opacity: dark }}></i>
-    <i class="stars" style=${{ opacity: dark }}></i>
+    <i class="stars" style=${{ opacity: dark }}></i><i class="stars twinkle" style=${{ opacity: dark }}></i>
+    <i class="clouds" style=${{ opacity: (1 - dark) * (s.h > 200 ? 1 : 0.6) }}><i></i><i></i><i></i></i>
     <i class="sun" style=${{ transform: `translate3d(${s.center ? 0 : s.w * 0.27}px, ${s.night ? s.h + 190 : (s.center ? 0.36 : 0.3) * s.h + clamp(s.t) * s.h * 0.62}px, 0)` }}></i>
     <i class="moon" style=${{ transform: `translate3d(0, ${s.night ? 0 : 120}px, 0)`, opacity: s.night && s.h > 240 ? 1 : 0 }}></i>
     <svg class="land" viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">${LAND.map(([c, d]) => html`<path key=${c} class=${c} d=${d} />`)}</svg>

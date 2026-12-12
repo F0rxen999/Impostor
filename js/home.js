@@ -1,6 +1,7 @@
 import { html, useState, useRef } from '../vendor/preact-htm.js';
 import { Sheep, Mark, Avatar } from './art.js';
 import { AVATAR_IDS, avatarForNick } from './avatars.js';
+import { Icon } from './icons.js';
 import { Btn, IconBtn, OptionsBtn, AvatarPicker, Scene } from './ui.js';
 import { Help } from './help.js';
 import { store } from './store.js';
@@ -76,7 +77,8 @@ export function Entry({ mode, code: given, back, done }) {
       ${joining && html`<label class="field"><span>Kod pokoju</span><input class="code-input" value=${code} placeholder="BKRT" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus=${!given} onInput=${(e) => { const c = cleanCode(e.currentTarget.value); e.currentTarget.value = c; setCode(c); }} /></label>`}
       <label class="field"><span>Nick</span><input value=${nick} maxlength="14" placeholder="Jak na ciebie mówią?" autocomplete="nickname" enterkeyhint="go" autofocus=${!joining || !!given} onInput=${(e) => typeNick(e.currentTarget.value)} /></label>
       <div class="field"><span>Postać</span><${AvatarPicker} value=${avatar} set=${(a) => { setTouched(true); setAvatar(a); }} /></div>
-      <div class="actions stick"><button type="submit" class="btn main" disabled=${!ok}><span>${joining ? 'Wchodzę' : 'Stwórz pokój'}</span></button></div>
+      <div class="actions stick"><button type="submit" class="btn main" disabled=${!ok}><span>${joining ? 'Wchodzę' : 'Stwórz pokój'}</span></button>
+        ${joining && html`<button type="button" class="textlink" disabled=${code.length !== 4} onClick=${() => done(null, code, true)}><${Icon} n="tv" size=${18} /> To telewizor albo laptop: tylko pokazuj grę</button>`}</div>
     </form>
   </main>`;
 }

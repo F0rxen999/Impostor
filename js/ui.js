@@ -25,7 +25,7 @@ export const Btn = ({ kind = 'main', icon, children, onClick, cls = '', ...rest 
   <button type="button" class=${`btn ${kind} ${cls}`} onClick=${(e) => { sfx.tap(); onClick?.(e); }} ...${rest}>${icon && html`<${Icon} n=${icon} />`}<span>${children}</span></button>`;
 
 export const IconBtn = ({ icon, label, onClick, cls = '', badge, ...rest }) => html`
-  <button type="button" class=${`iconbtn ${cls}`} aria-label=${label} title=${label} onClick=${onClick} ...${rest}><${Icon} n=${icon} />${badge ? html`<b class="badge">${badge}</b>` : null}</button>`;
+  <button type="button" class=${`iconbtn ${cls}`} aria-label=${badge ? `${label}, nowe: ${badge}` : label} title=${label} onClick=${onClick} ...${rest}><${Icon} n=${icon} />${badge ? html`<b class="badge" aria-hidden="true">${badge}</b>` : null}</button>`;
 
 export const Switch = ({ on, set, label, note, disabled }) => html`
   <label class=${`row ${disabled ? 'off' : ''}`}>
@@ -109,7 +109,7 @@ export function useLeft(left) {
 /** Tyka przez ostatnie 10 sekund. */
 export function useTicking(ms, active = true) {
   const s = Math.ceil((ms ?? 1e9) / 1000);
-  useEffect(() => { if (active && s <= 10 && s > 0) sfx.tick(); }, [s, active]);
+  useEffect(() => { if (active && s <= 10 && s > 0) (s <= 3 ? sfx.warn : sfx.tick)(); }, [s, active]);
 }
 
 /** Liczba, która dolicza się na oczach. */
@@ -130,6 +130,19 @@ export function CountUp({ from, to, wait = 0 }) {
   return n;
 }
 
+// ---------- konfetti ----------
+const CONFETTI = ['#ec7746', '#efc05c', '#f6f1e6', '#a8c5b9', '#eab8a0', '#7fb38f'];
+/** Garść kolorowych papierków na koniec meczu. Same animacje CSS, po 4 sekundach znikają. */
+export function Confetti({ n = 42 }) {
+  const [bits] = useState(() => Array.from({ length: n }, (_, i) => ({
+    '--x': `${(Math.random() * 100).toFixed(1)}vw`, '--d': `${(Math.random() * 0.9).toFixed(2)}s`, '--t': `${(2.2 + Math.random() * 1.6).toFixed(2)}s`,
+    '--r': `${Math.round(360 + Math.random() * 720) * (i % 2 ? 1 : -1)}deg`, '--s': `${(Math.random() * 40 - 20).toFixed(0)}vw`, background: CONFETTI[i % CONFETTI.length],
+  })));
+  const [on, setOn] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setOn(false), 4800); return () => clearTimeout(t); }, []);
+  return on && html`<div class="confetti" aria-hidden="true">${bits.map((st, i) => html`<i key=${i} style=${st}></i>`)}</div>`;
+}
+
 // ---------- karta z rolą ----------
 /**
  * Karta celowo wygląda tak samo dla wszystkich: ten sam kolor, ten sam układ.
@@ -142,7 +155,8 @@ export function RoleCard({ role, who, nameOf, onSeen }) {
   const big = imp ? 'Impostor' : role.word;
   const longest = Math.max(...big.split(/[\s-]/).map((x) => x.length));
   const flip = () => { sfx.flip(); setOpen(!open); if (!open) onSeen?.(); };
-  return html`<button type="button" class=${`card ${open ? 'open' : ''}`} onClick=${flip} aria-label=${open ? 'Zakryj kartę' : `Karta gracza ${who.nick}. Odkryj`}>
+  // Bez aria-label: czytnik ekranu ma przeczytać to, co widać na odkrytej stronie, łącznie z hasłem.
+  return html`<button type="button" class=${`card ${open ? 'open' : ''}`} onClick=${flip} aria-pressed=${open}>
     <span class="card-in">
       <span class="face front" aria-hidden=${open}><${Avatar} id=${who.avatar} size=${132} /><b class="card-name">${who.nick}</b><span class="card-tip"><${Icon} n="eye" /> Dotknij, żeby podejrzeć</span></span>
       <span class="face back" aria-hidden=${!open}>${open && html`
@@ -151,6 +165,7 @@ export function RoleCard({ role, who, nameOf, onSeen }) {
         <span class="card-facts">
           <span><small>Kategoria</small>${role.cat || 'nieznana'}</span>
           ${imp && html`<span><small>${role.hintType === 'emoji' ? 'Emoji' : 'Podpowiedź'}</small><em class=${role.hintType === 'emoji' ? 'emoji' : ''}>${role.hint || 'brak'}</em></span>`}
+          ${imp && role.emoji && html`<span><small>Emoji</small><em class="emoji">${role.emoji}</em></span>`}
           ${imp && role.partners.length > 0 && html`<span><small>${role.partners.length > 1 ? 'Wspólnicy' : 'Wspólnik'}</small>${role.partners.map(nameOf).join(', ')}</span>`}
           ${w && html`<span class="card-wild"><small><${Icon} n=${w.icon} size=${16} /> Dzika karta: ${w.name}</small>${w.desc}${role.wild.target && html` <b>${role.wild.kind === 'lawyer' ? 'Klient' : 'Czysta karta'}: ${nameOf(role.wild.target)}</b>`}</span>`}
         </span>
@@ -181,7 +196,7 @@ export function OptionsBtn() {
     <div><${Switch} label="Dźwięki" on=${soundOn()} set=${on(setSound)} />
     ${'vibrate' in navigator && html`<${Switch} label="Wibracje" on=${buzzOn()} set=${on(setBuzz)} />`}
     <${Switch} label="Animacje" note=${systemCalm() ? 'Twój system ma je wyłączone, ale tu możesz je włączyć' : null} on=${!isCalm()} set=${on(setMotion)} />
-    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
+    <div class="row"><span class="row-text"><b>Odrzucone hasła</b><small>${blocked.length ? `${count(blocked.length, 'hasło', 'hasła', 'haseł')} już nie wypadnie` : 'Kciuk w dół po rundzie usuwa hasło z losowania'}</small></span>${blocked.length > 0 && html`<button type="button" class="chipbtn" onClick=${() => { store.set('blocked', []); dispatchEvent(new Event('impostor-unblock')); kick((n) => n + 1); toast('Hasła wróciły do gry'); }}>Przywróć</button>`}</div></div>
     <div class="actions"><${Btn} onClick=${dismiss}>Gotowe<//></div><//>`}`;
 }
 

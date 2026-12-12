@@ -9,6 +9,11 @@ export const store = {
   },
   set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch { /* trudno */ } },
   del(k) { try { localStorage.removeItem(P + k); } catch { /* trudno */ } },
-  settings() { return cleanSettings(this.get('settings', {})); },
+  settings() {
+    const s = this.get('settings', {});
+    // Wersja 2.2: impostor domyślnie dostaje słowo i emoji. Stare zapisane „słowo” przechodzi na nowe.
+    if (!this.get('hint2', false)) { if (s?.hint === 'word') s.hint = 'both'; this.set('hint2', true); }
+    return cleanSettings(s);
+  },
   saveSettings(s) { this.set('settings', cleanSettings(s)); },
 };
