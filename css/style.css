@@ -90,8 +90,8 @@ main { z-index: 1; overflow-x: clip; min-height: 100vh; min-height: 100dvh; disp
 .sky-dusk { background: linear-gradient(#c4644f, #e18755 46%, #f5bd74 84%); }
 .sky-night { background: linear-gradient(#0e1230, #1d2650 58%, #3a4573 92%); }
 .stars { inset: 0 0 42%; transition: opacity 1.6s linear; background-image: radial-gradient(circle, rgb(255 255 255 / .9) .8px, transparent 1.4px), radial-gradient(circle, rgb(255 236 210 / .7) .7px, transparent 1.2px), radial-gradient(circle, rgb(255 255 255 / .5) .6px, transparent 1px); background-size: 131px 97px, 89px 113px, 61px 67px; background-position: 22px 14px, 60px 40px, 10px 30px; }
-.sun { left: 50%; top: -170px; width: 340px; height: 340px; margin-left: -170px; background: radial-gradient(circle, #fff2cf 0 21%, #ffe0a0 21.6%, rgb(255 214 140 / .42) 26%, rgb(255 214 140 / .13) 46%, transparent 68%); transition: transform 1.3s var(--soft); will-change: transform; }
-.clocked .sun { transition: transform 1.05s linear; }
+.sky > .sun { left: 50%; top: -170px; width: 340px; height: 340px; margin-left: -170px; background: radial-gradient(circle, #fff2cf 0 21%, #ffe0a0 21.6%, rgb(255 214 140 / .42) 26%, rgb(255 214 140 / .13) 46%, transparent 68%); transition: transform 1.3s var(--soft); will-change: transform; }
+.sky.clocked > .sun { transition: transform 1.05s linear; }
 .moon { left: 18%; top: 20%; width: 46px; height: 46px; border-radius: 50%; box-shadow: inset -11px -6px 0 0 #f1dcc4; transition: transform 1.4s var(--soft), opacity 1s linear; }
 .land { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: max(46%, 128px); overflow: hidden; }
 .land path { transition: fill 1.2s linear; }
@@ -189,13 +189,19 @@ input:focus-visible + .switch, .seg input:focus-visible + span { outline: 2px so
 .presets .on { background: var(--sun); color: var(--ink); } .presets .on small { color: #4b3c16; }
 .mini { display: flex; gap: 14px; }
 .mini button { color: var(--mist); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; padding: 8px 0; }
-.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; margin: 12px 0 6px; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0 6px; }
 .cats button { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 12px; border-radius: 13px; background: var(--deep); color: #88aa9c; text-align: left; font-weight: 600; line-height: 1.15; transition: background .22s, color .22s, transform .2s var(--out); }
 .cats button:active { transform: scale(.97); }
 .cats span { flex: 1; min-width: 0; }
 .cats small { font-size: .85rem; opacity: .75; font-variant-numeric: tabular-nums; }
-.cats button.on { background: var(--up-2); color: var(--wool); }
-.cats svg { transition: color .22s; } .cats button.on svg { color: var(--fox); }
+/* Zaznaczona kategoria ma być widać z daleka: lisi kolor i ptaszek, a odznaczona przygasa. */
+.cats button { position: relative; box-shadow: inset 0 0 0 1px var(--hair); }
+.cats button.on { background: linear-gradient(var(--fox), var(--fox-low)); color: var(--ink); box-shadow: 0 6px 16px -8px rgb(236 119 70 / .8); }
+.cats button:not(.on) { color: #7d9c90; }
+.cats button:not(.on) svg { opacity: .55; }
+.cats button.on small { opacity: .85; }
+.cats button.on::after { content: ''; position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--wool) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314172b' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 13px no-repeat; box-shadow: 0 2px 6px rgb(0 0 0 / .35); animation: pop .3s var(--out); }
+.cats svg { transition: color .22s, opacity .22s; }
 
 /* ---------- okienka ---------- */
 .sheet { margin: auto auto 0; width: 100%; max-width: 560px; max-height: 92vh; max-height: min(92dvh, calc(100dvh - var(--kb) - 12px)); border: 0; padding: 0; background: var(--grass); color: var(--wool); border-radius: 26px 26px 0 0; box-shadow: inset 0 1px 0 var(--hair), 0 -20px 60px rgb(0 0 0 / .4); overflow: auto; overscroll-behavior: contain; margin-bottom: var(--kb); }
@@ -387,10 +393,8 @@ input:focus-visible + .switch, .seg input:focus-visible + span { outline: 2px so
 .reacts { display: flex; justify-content: space-between; gap: 5px; }
 .reacts button { flex: 1; height: 46px; font-size: 1.45rem; border-radius: 14px; background: var(--up); box-shadow: inset 0 0 0 1px var(--hair); transition: transform .25s var(--out), background .2s; }
 .reacts button:active { transform: scale(.86); background: var(--up-2); transition-duration: .05s; }
-.host { color: var(--mist); } .host summary { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
-.host summary::-webkit-details-marker { display: none; }
-.host > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 8px; animation: enter .35s var(--out); }
-.host button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 15px; border-radius: 14px; background: var(--deep); color: var(--wool); font-weight: 600; }
+.host-tools { display: grid; gap: 10px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.host-btn { color: var(--sun); }
 .fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; contain: strict; }
 .fx i { position: absolute; bottom: 14%; display: flex; flex-direction: column; align-items: center; font-size: 2.6rem; line-height: 1.1; font-style: normal; animation: float 2.3s var(--soft) forwards; will-change: transform, opacity; }
 .fx small { font-size: .85rem; font-weight: 620; padding: 2px 9px; border-radius: 10px; background: rgb(20 23 43 / .86); color: var(--wool); }

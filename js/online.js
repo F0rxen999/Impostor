@@ -24,7 +24,7 @@ const BYE = {
   offline: ['Brak połączenia', 'Nie udało się połączyć z żadnym serwerem. Sprawdź internet.'],
 };
 
-export function Online({ session, exit }) {
+export function Online({ session, exit, reopen }) {
   useWakeLock();
   const [, kick] = useState(0);
   const [fx, setFx] = useState([]);
@@ -63,7 +63,9 @@ export function Online({ session, exit }) {
   if (end) {
     const [title, text] = BYE[end] || BYE.bad;
     return html`<main class="entry"><${Scene} night size="big"><div class="unmask"><figure><${Avatar} id="duch" size=${140} /></figure></div><//><div class="col center"><h1>${title}</h1><p class="lead">${text}</p>
-      <div class="actions">${session.retry && session.status !== 'ended' && html`<${Btn} icon="refresh" onClick=${() => session.retry()}>Spróbuj jeszcze raz<//>`}<${Btn} kind="ghost" onClick=${exit}>Strona główna<//></div></div></main>`;
+      <div class="actions">${session.retry && session.status !== 'ended' && html`<${Btn} icon="refresh" onClick=${() => session.retry()}>Spróbuj jeszcze raz<//>`}
+        ${end === 'missing' && !session.tv && html`<${Btn} kind="sun" icon="crown" onClick=${reopen}>To mój pokój, otwórz go od nowa<//><p class="fine">Zaproszenie zostaje to samo. Kto czeka w grze, wróci sam.</p>`}
+        <${Btn} kind="ghost" onClick=${exit}>Strona główna<//></div></div></main>`;
   }
   if (!v || (session.isHost && session.status === 'connecting')) return html`<main class="entry"><${Scene} size="big"><div class="unmask"><figure><${Avatar} id="lis" size=${140} cls="bob" /></figure></div><//><div class="col center"><h1>${session.takeover ? 'Przenoszę pokój' : session.isHost ? 'Otwieram pokój' : `Szukam pokoju ${session.code}`}</h1><p class="lead">${session.takeover ? 'Gospodarz zniknął, więc grę poprowadzi ktoś inny. Punkty zostają.' : 'To trwa kilka sekund.'}</p><div class="actions"><${Btn} kind="ghost" onClick=${exit}>Anuluj<//></div></div></main>`;
 
@@ -83,17 +85,17 @@ export function Online({ session, exit }) {
 
   return html`<main class=${`game online ${tv ? 'tv' : ''} ${chatOpen ? 'chat-open' : ''} ${inlineChat ? 'chat-inline' : ''}`}>
     <div class="bar over"><span class="bar-left"><${IconBtn} icon="door" label="Wyjdź" onClick=${() => setModal('quit')} />${v.phase !== 'lobby' && html`<b class="code-tag">${v.code}${v.roundNo > 0 && v.settings.match === 'rounds' && !idle ? html`<small>${v.match.rounds + 1}/${v.settings.goalRounds}</small>` : null}</b>`}</span>
-      <span class="bar-right">${!inlineChat && html`<${IconBtn} cls="chat-btn" icon="chat" label="Czat" badge=${unread} onClick=${() => setChatOpen(!chatOpen)} />`}<${OptionsBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setModal('help')} /></span></div>
+      <span class="bar-right">${isHost && !idle && html`<${IconBtn} cls="host-btn" icon="crown" label="Opcje gospodarza" onClick=${() => setModal('host')} />`}${!inlineChat && html`<${IconBtn} cls="chat-btn" icon="chat" label="Czat" badge=${unread} onClick=${() => setChatOpen(!chatOpen)} />`}<${OptionsBtn} /><${IconBtn} icon="help" label="Jak się gra" onClick=${() => setModal('help')} /></span></div>
     <div class="stage" key=${v.phase + v.roundNo}>
       ${watching && html`<p class="watching"><${Icon} n="eye" size=${18} /> Oglądasz. Wchodzisz od następnej rundy.</p>`}
       <${Screen} ...${ctx} />
-      ${isHost && !idle && html`<${HostTools} ...${ctx} />`}
     </div>
     <${Chat} ...${ctx} close=${() => setChatOpen(false)} />
     <p class="sr" aria-live="polite">${v.phase === 'clues' && v.turn === v.me ? 'Twoja kolej' : PHASE_NAME[v.phase]}</p>
     <div class="fx" aria-hidden="true">${fx.map((f) => html`<i key=${f.id} style=${{ left: `${f.x}%` }}>${f.e}<small>${f.nick}</small></i>`)}</div>
     ${session.status === 'lost' && html`<div class="lost" role="status"><${Icon} n="off" /> ${isHost ? 'Brak internetu. Łączę ponownie…' : lostText(session.takeoverInfo?.())}</div>`}
     ${modal === 'help' && html`<${Help} close=${() => setModal(null)} />`}
+    ${modal === 'host' && isHost && !idle && html`<${HostTools} ...${ctx} close=${() => setModal(null)} />`}
     ${modal === 'peek' && v.role && html`<${Peek} ...${ctx} close=${() => setModal(null)} />`}
     ${modal === 'quit' && html`<${Confirm} title="Wyjść z pokoju?" text=${isHost ? 'Jesteś gospodarzem. Pokój zamknie się dla wszystkich.' : tv ? 'Ten ekran przestanie pokazywać grę.' : 'Twoje punkty przepadną.'} yes=${isHost ? 'Zamknij pokój' : 'Wyjdź'} no="Zostaję" close=${() => setModal(null)} onYes=${exit} />`}
   </main>`;
@@ -254,13 +256,15 @@ function Finale({ v, act, isHost }) {
 }
 
 const SKIP = { deal: 'Nie czekaj na resztę', clues: 'Pomiń tę osobę', talk: 'Głosowanie teraz', vote: 'Zamknij głosowanie', guess: 'Zakończ zgadywanie' };
-function HostTools({ v, act }) {
+/** Okienko z korony na górnym pasku: zawsze pod ręką, bez przewijania na dół ekranu. */
+function HostTools({ v, act, close }) {
   const [ask, setAsk] = useState(false);
-  return html`<div class="col"><details class="host"><summary><${Icon} n="crown" size=${18} /> Opcje gospodarza</summary><div>
-    <button type="button" onClick=${() => act({ t: 'skip' })}><${Icon} n="next" size=${18} /> ${SKIP[v.phase]}</button>
-    ${v.phase === 'talk' && html`<button type="button" onClick=${() => act({ t: 'more' })}><${Icon} n="plus" size=${18} /> Dodaj minutę</button>`}
-    <button type="button" onClick=${() => setAsk(true)}><${Icon} n="x" size=${18} /> Przerwij rundę</button></div></details>
-    ${ask && html`<${Confirm} title="Przerwać rundę?" text="Wszyscy wrócą do lobby, a punkty za tę rundę przepadną." yes="Przerwij" no="Gramy dalej" close=${() => setAsk(false)} onYes=${() => act({ t: 'lobby' })} />`}</div>`;
+  if (ask) return html`<${Confirm} title="Przerwać rundę?" text="Wszyscy wrócą do lobby, a punkty za tę rundę przepadną." yes="Przerwij" no="Gramy dalej" close=${close} onYes=${() => act({ t: 'lobby' })} />`;
+  const run = (m) => (e) => { act(m); dismiss(e); };
+  return html`<${Sheet} title="Opcje gospodarza" close=${close}><div class="host-tools">
+    <${Btn} icon="next" onClick=${run({ t: 'skip' })}>${SKIP[v.phase]}<//>
+    ${v.phase === 'talk' && html`<${Btn} kind="paper" icon="plus" onClick=${run({ t: 'more' })}>Dodaj minutę<//>`}
+    <${Btn} kind="ghost" icon="x" onClick=${() => setAsk(true)}>Przerwij rundę<//></div><//>`;
 }
 
 // ---------------------------------------------------------------- czat

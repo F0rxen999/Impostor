@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS = {
   custom: '',
   useCustom: false,
   impostors: 1,
-  hint: 'word',        // 'word' | 'emoji' | 'none'
+  hint: 'both',        // 'both' (słowo i emoji) | 'word' | 'emoji' | 'none'
   showCat: true,       // czy impostor zna kategorię
   blind: false,        // impostor dostaje inne hasło i nie wie, kim jest
   wild: false,
@@ -52,7 +52,7 @@ export const DEFAULT_SETTINGS = {
 
 /** Gotowe zestawy. Nie ruszają kategorii, długości meczu ani sposobu rozmowy. */
 export const PRESETS = [
-  { id: 'classic', name: 'Klasyk', note: 'Jeden impostor, podpowiedź, spokojne tempo', set: { impostors: 1, hint: 'word', showCat: true, blind: false, wild: false, lastChance: true, time: 180 } },
+  { id: 'classic', name: 'Klasyk', note: 'Jeden impostor, podpowiedź, spokojne tempo', set: { impostors: 1, hint: 'both', showCat: true, blind: false, wild: false, lastChance: true, time: 180 } },
   { id: 'chaos', name: 'Chaos', note: 'Dzikie karty, dwóch impostorów, mało czasu', set: { impostors: 2, hint: 'emoji', showCat: false, blind: false, wild: true, lastChance: true, time: 120 } },
   { id: 'blind', name: 'W ciemno', note: 'Nikt nie wie, kto jest impostorem, on też nie', set: { impostors: 1, blind: true, wild: false, lastChance: true, time: 180 } },
 ];
@@ -71,7 +71,7 @@ export function cleanSettings(raw) {
     custom: typeof s.custom === 'string' ? s.custom.slice(0, 8000) : '',
     useCustom: bool('useCustom'),
     impostors: clamp(s.impostors, 1, 3, d.impostors),
-    hint: ['word', 'emoji', 'none'].includes(s.hint) ? s.hint : d.hint,
+    hint: ['both', 'word', 'emoji', 'none'].includes(s.hint) ? s.hint : d.hint,
     showCat: bool('showCat'),
     blind: bool('blind'),
     wild: bool('wild'),
@@ -173,6 +173,24 @@ function pickImpostors(ids, count, history, rng) {
 }
 
 /**
+ * Kto zaczyna. Nigdy impostor: jako pierwszy nie ma się na kim wzorować i od razu wpada.
+ * Z niewinnych ten, kto nie zaczynał najdłużej, żeby nie zaczynała ciągle ta sama osoba.
+ * Obracamy kolejkę, więc dalej idzie po kolei, tylko od niego.
+ * @param starters kto zaczynał w poprzednich rundach (od najstarszego); funkcja dopisuje nowego
+ */
+export function pickStarter(order, impostors, starters = [], rng = Math.random) {
+  const innocents = order.filter((id) => !impostors.includes(id));
+  if (!innocents.length) return order;
+  const ago = (id) => starters.lastIndexOf(id); // -1: jeszcze nie zaczynał
+  const oldest = Math.min(...innocents.map(ago));
+  const who = pick(innocents.filter((id) => ago(id) === oldest), rng);
+  starters.push(who);
+  if (starters.length > 50) starters.splice(0, starters.length - 50);
+  const i = order.indexOf(who);
+  return [...order.slice(i), ...order.slice(0, i)];
+}
+
+/**
  * Tworzy rundę.
  * @param ids      identyfikatory graczy
  * @param settings ustawienia po cleanSettings
@@ -197,7 +215,7 @@ export function createRound(ids, settings, memory, rng = Math.random) {
   }
   return {
     ids: [...ids],
-    order: shuffle(ids, rng),
+    order: pickStarter(shuffle(ids, rng), impostors, (memory.starters ||= []), rng),
     word, decoy, impostors, wild,
     blind: settings.blind,
     hint: settings.hint,
@@ -211,11 +229,15 @@ export function roleFor(round, id) {
   const imp = round.impostors.includes(id);
   if (imp && round.blind) return { kind: 'word', word: round.decoy.w, cat: round.word.cat };
   if (imp) {
-    const hint = round.hint === 'emoji' ? round.word.e : round.hint === 'word' ? round.word.h : '';
+    // Dwa tropy z różnych stron: słowo i emoji. Własne hasła mają tylko słowo.
+    const word = ['both', 'word'].includes(round.hint) ? round.word.h || '' : '';
+    const emoji = ['both', 'emoji'].includes(round.hint) ? round.word.e || '' : '';
+    const hint = word || emoji;
     return {
       kind: 'impostor',
       hint: hint || null,
-      hintType: hint ? round.hint : 'none',
+      hintType: word ? 'word' : emoji ? 'emoji' : 'none',
+      ...(word && emoji && { emoji }),
       cat: round.showCat ? round.word.cat : null,
       partners: round.impostors.filter((x) => x !== id),
     };

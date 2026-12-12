@@ -15,7 +15,7 @@ export function summary(s, players, online) {
   const goal = { free: null, points: `mecz do ${s.goalPoints} punktów`, rounds: `mecz na ${count(s.goalRounds, 'rundę', 'rundy', 'rund')}` }[s.match];
   const out = [count(imps, 'impostor', 'impostorów', 'impostorów'), `${mins(s.time)} na dyskusję`, count(cats, 'kategoria', 'kategorie', 'kategorii')];
   if (s.blind) out.push('tryb w ciemno');
-  else out.push({ word: 'impostor dostaje słowo', emoji: 'impostor dostaje emoji', none: 'bez podpowiedzi' }[s.hint]);
+  else out.push({ both: 'impostor dostaje słowo i emoji', word: 'impostor dostaje słowo', emoji: 'impostor dostaje emoji', none: 'bez podpowiedzi' }[s.hint]);
   if (s.wild) out.push('dzikie karty');
   if (goal) out.push(goal);
   if (online) out.push(s.talk === 'text' ? 'skojarzenia pisane' : 'rozmowa na głos');
@@ -44,7 +44,7 @@ export function SettingsSheet({ s, set, players, online, close }) {
     </section>
     <section><h3>Impostor</h3>
       <${Segmented} label="Ilu impostorów" note=${max < 3 ? `Dwóch od 6 graczy, trzech od 9` : null} value=${Math.min(s.impostors, max)} set=${(v) => up({ impostors: v })} options=${Array.from({ length: max }, (_, i) => [i + 1, i + 1])} />
-      <${Segmented} label="Co dostaje impostor" note=${s.blind ? 'W trybie w ciemno dostaje inne hasło' : null} value=${s.hint} disabled=${s.blind} set=${(v) => up({ hint: v })} options=${[['word', 'Słowo'], ['emoji', 'Emoji'], ['none', 'Nic']]} />
+      <${Segmented} label="Co dostaje impostor" note=${s.blind ? 'W trybie w ciemno dostaje inne hasło' : null} value=${s.hint} disabled=${s.blind} set=${(v) => up({ hint: v })} options=${[['both', 'Słowo i emoji'], ['word', 'Słowo'], ['emoji', 'Emoji'], ['none', 'Nic']]} />
       <${Switch} label="Zna kategorię" on=${s.showCat || s.blind} disabled=${s.blind} set=${(v) => up({ showCat: v })} />
       <${Switch} label="Tryb w ciemno" note="Impostor dostaje podobne hasło (np. Pizza i Zapiekanka) i nie wie, że to on" on=${s.blind} set=${(v) => up({ blind: v })} />
       <${Switch} label="Ostatnia szansa" note="Złapany impostor może jeszcze zgadnąć hasło i ukraść wygraną" on=${s.lastChance} set=${(v) => up({ lastChance: v })} />

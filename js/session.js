@@ -52,14 +52,16 @@ export class HostSession extends Base {
   /**
    * @param profile  { nick, avatar }
    * @param saved    pokój zapisany na tym urządzeniu (powrót po przeładowaniu)
-   * @param inherit  { heir, code, token, hash, note }: przejęcie cudzego pokoju
+   * @param inherit  { heir, code, token, hash, note, from }: przejęcie cudzego pokoju
+   * @param code     kod dla nowego pokoju; gospodarz otwiera od nowa pokój, którego już nie ma
    */
-  constructor(profile, saved, inherit) {
-    super(saved?.room.code || inherit?.code || makeCode());
+  constructor(profile, saved, inherit, code) {
+    super(saved?.room.code || inherit?.code || code || makeCode());
     this.isHost = true;
     this.profile = profile;
     this.next = saved?.next || makeCode();
     this.heirV = 0;
+    this.heirSent = !!saved?.heirSent; // gracze mają spadek, więc mogli już przejąć pokój
     this.room = new Room({ code: this.code, onChange: () => this.sync(), onEvent: (e) => this.broadcast(e) });
     if (saved) {
       this.token = saved.token;
@@ -100,6 +102,16 @@ export class HostSession extends Base {
       this.tickAt = Date.now();
       this.room.tick();
     }, 250);
+    // Gospodarz wraca do zapisanego pokoju po dłuższej przerwie: może gracze już przeszli dalej.
+    if (saved && Date.now() - saved.at > takeoverMs()) setTimeout(() => this.checkMoved(), 0);
+    // Po przejęciu stary kod dalej działa: kto otworzy stary link z zaproszeniem, trafi tutaj.
+    if (inherit?.from) {
+      this.redirect = new HostNet(inherit.from, {
+        message: (link, m) => { if (m?.t === 'hello') this.redirect.send(link, { t: 'bye', why: 'moved', to: this.code }); },
+        gone: () => {},
+        status: () => {},
+      });
+    }
     this.onHide = () => this.flush();
     this.onUnblock = () => { this.room.memory.blocked = []; this.sync(); };
     globalThis.addEventListener?.('pagehide', this.onHide);
@@ -191,7 +203,7 @@ export class HostSession extends Base {
     clearTimeout(this.saving);
     this.saving = null;
     if (this.bye || this.gone) return;
-    store.set('host', { at: Date.now(), token: this.token, next: this.next, room: this.room.snapshot() });
+    store.set('host', { at: Date.now(), token: this.token, next: this.next, heirSent: this.heirSent || this.heirV > 0, room: this.room.snapshot() });
     store.set('used', this.room.memory.used);
     store.set('blocked', this.room.memory.blocked);
   }
@@ -211,7 +223,7 @@ export class HostSession extends Base {
    * dołączamy tam jako zwykły gracz; jeśli nie, prowadzimy dalej ten.
    */
   checkMoved() {
-    if (this.bye || this.gone || this.probe || !this.heirV) return;
+    if (this.bye || this.gone || this.probe || !(this.heirV || this.heirSent)) return;
     const probe = new ClientSession(this.next, this.profile, { token: this.token, probe: true });
     this.probe = probe;
     const off = probe.on((ev) => {
@@ -246,6 +258,7 @@ export class HostSession extends Base {
     this.bye = why;
     clearInterval(this.timer);
     this.net.stop();
+    this.redirect?.stop();
     this.bc?.close();
     this.probe?.stop();
     if (why !== 'moved') this.setStatus('ended');
@@ -260,6 +273,7 @@ export class HostSession extends Base {
     this.broadcast({ t: 'bye', why: 'closed' });
     clearInterval(this.timer);
     this.net.stop();
+    this.redirect?.stop();
     forgetHostRoom();
   }
 }
@@ -362,7 +376,7 @@ export class ClientSession extends Base {
     this.net.stop();
     clearInterval(this.watch);
     this.lostAt = 0;
-    const plan = { cands, k: 0, heir: this.heir, me: v.me, host, playing };
+    const plan = { cands, k: 0, heir: this.heir, me: v.me, host, playing, from: this.code };
     this.become(plan);
   }
 
@@ -374,7 +388,7 @@ export class ClientSession extends Base {
       const note = `${plan.host} zniknął. Pokój prowadzi teraz ${nick}.${plan.playing ? ' Runda przerwana, punkty zostają.' : ''}`;
       const hash = await hashToken(this.token);
       store.set(`seat:${heir.next}`, { token: this.token, at: Date.now() });
-      this.moveTo(new HostSession(this.profile, null, { heir: heir.h, code: heir.next, token: this.token, hash, note }));
+      this.moveTo(new HostSession(this.profile, null, { heir: heir.h, code: heir.next, token: this.token, hash, note, from: plan.from }));
     } else {
       this.moveTo(new ClientSession(heir.next, this.profile, { token: this.token, takeover: plan }));
     }

@@ -42,7 +42,7 @@ function App() {
     const onHash = () => {
       const code = hashCode();
       const now = ref.current;
-      if (now.session) { if (code !== now.session.code) { setHash(now.session.code, now.session.tv); setQuit(true); } } else if (code) setS({ at: 'join', code });
+      if (now.session) { if (code !== now.session.code) { setHash(now.session.code, now.session.tv); setQuit(true); } } else if (code) setS(boot());
     };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
@@ -54,7 +54,9 @@ function App() {
   const go = (to) => (to === 'resume' ? enter(new HostSession(loadProfile() || { nick: 'Gospodarz', avatar: 'lis' }, savedHostRoom())) : setS({ at: to }));
 
   let screen;
-  if (s.at === 'room') screen = html`<${Online} session=${s.session} exit=${exit} />`;
+  // Pokoju nie ma, bo gospodarz wyszedł z gry. Jeśli to ty, otwórz go od nowa pod tym samym kodem: zaproszenie dalej działa.
+  const reopen = () => { const old = ref.current.session; old?.leave(); enter(new HostSession(loadProfile() || old.profile, null, null, old.code)); };
+  if (s.at === 'room') screen = html`<${Online} session=${s.session} exit=${exit} reopen=${reopen} />`;
   else if (s.at === 'solo') screen = html`<${Solo} exit=${home} />`;
   else if (s.at === 'create') screen = html`<${Entry} key="create" mode="create" back=${home} done=${(p) => enter(new HostSession(p))} />`;
   else if (s.at === 'join') screen = html`<${Entry} key=${`join${s.code}`} mode="join" code=${s.code} back=${home} done=${(p, code, tv) => enter(new ClientSession(code, p, { tv }))} />`;

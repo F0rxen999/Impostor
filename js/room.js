@@ -475,11 +475,11 @@ export class Room {
   heir() {
     if (!this.idle) return null;
     const players = this.players.filter((p) => !p.left && p.hash).map(({ id, hash, nick, avatar, score }) => ({ id, hash, nick, avatar, score }));
-    const { used, blocked, impostors } = this.memory;
+    const { used, blocked, impostors, starters = [] } = this.memory;
     return JSON.parse(JSON.stringify({
       // Bez własnych haseł: to przyszłe hasła, a spadek widzi każdy gracz.
       players, bannedHash: this.bannedHash, settings: { ...this.settings, custom: '', useCustom: false }, match: this.match, roundNo: this.roundNo, seq: this.seq,
-      memory: { used: used.slice(-200), blocked, impostors: impostors.slice(-36) },
+      memory: { used: used.slice(-200), blocked, impostors: impostors.slice(-36), starters: starters.slice(-24) },
     }));
   }
 
@@ -496,7 +496,7 @@ export class Room {
     this.settings = cleanSettings(h.settings);
     const m = h.memory || {};
     const strings = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []);
-    this.memory = { used: strings(m.used), blocked: [], impostors: strings(m.impostors) };
+    this.memory = { used: strings(m.used), blocked: [], impostors: strings(m.impostors), starters: strings(m.starters) };
     this.addBlocked(m.blocked);
     const match = h.match || {};
     this.match = { rounds: Math.max(0, +match.rounds || 0), stats: match.stats && typeof match.stats === 'object' ? match.stats : {}, over: !!match.over };

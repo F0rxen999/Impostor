@@ -5,7 +5,7 @@ import { WildList } from './settings.js';
 export const Help = ({ close }) => html`<${Sheet} title="Jak się gra" close=${close} cls="tall">
   <ol class="how">
     <li><b>Każdy dostaje kartę.</b> Wszyscy widzą to samo hasło. Wszyscy oprócz impostora.</li>
-    <li><b>Po kolei rzucacie skojarzenia.</b> Na tyle jasne, żeby swoi ci uwierzyli, i na tyle mętne, żeby impostor nie odgadł hasła.</li>
+    <li><b>Po kolei rzucacie skojarzenia.</b> Na tyle jasne, żeby swoi ci uwierzyli, i na tyle mętne, żeby impostor nie odgadł hasła. Impostor nigdy nie zaczyna, ale dostaje podpowiedź i emoji.</li>
     <li><b>Dyskutujecie, póki świeci słońce.</b> Kto ściemnia? Kto mówi ogólnikami? Gdy zajdzie, czas na głosowanie.</li>
     <li><b>Głosujecie.</b> Najwięcej głosów wylatuje. Przy remisie nikt. Złapany impostor ma jeszcze jedną szansę: może odgadnąć hasło.</li>
   </ol>

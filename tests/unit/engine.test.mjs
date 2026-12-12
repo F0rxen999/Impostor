@@ -137,7 +137,7 @@ test('ustawienia ze śmieciami są naprawiane', () => {
   assert.deepEqual(s.cats, ['jedzenie']);
   assert.equal(s.time, 180);
   assert.equal(s.impostors, 3);
-  assert.equal(s.hint, 'word');
+  assert.equal(s.hint, 'both');
   assert.equal(s.wild, false);
   assert.ok(E.settingsProblem(S({ cats: [] })));
 });
@@ -198,4 +198,32 @@ test('koniec meczu, miejsca i tytuły', () => {
   assert.deepEqual(pod.places.map((p) => [p.id, p.place]), [['p2', 1], ['p1', 2], ['p3', 2], ['p5', 4]]);
   assert.equal(new Set(pod.awards.map((a) => a.id)).size, pod.awards.length);
   assert.deepEqual(E.podium([{ id: 'x', score: 0 }], {}).awards, []);
+});
+
+test('impostor dostaje słowo i emoji, a nigdy nie zaczyna', () => {
+  const both = E.roleFor(round({ hint: 'both' }), 'p1');
+  assert.deepEqual([both.hint, both.emoji, both.hintType], ['Karton', '📦', 'word']);
+  const emoji = E.roleFor(round({ hint: 'emoji' }), 'p1');
+  assert.deepEqual([emoji.hint, emoji.emoji, emoji.hintType], ['📦', undefined, 'emoji']);
+  const own = E.roleFor(round({ hint: 'both', word: { w: 'Wujek', h: 'Wesele', e: '', cat: 'Własne' } }), 'p1');
+  assert.deepEqual([own.hint, own.emoji], ['Wesele', undefined]);
+  assert.deepEqual(E.pickStarter(['a', 'b', 'c', 'd'], ['a', 'b'], ['c']), ['d', 'a', 'b', 'c'], 'kolejka obrócona, zaczyna ten, kto jeszcze nie zaczynał');
+  for (let i = 0; i < 300; i++) {
+    const r = E.createRound(['a', 'b', 'c', 'd', 'e', 'f'], E.cleanSettings({ impostors: 2 }), { used: [], impostors: [] });
+    assert.ok(!r.impostors.includes(r.order[0]), 'impostor zaczyna');
+    assert.equal(new Set(r.order).size, 6);
+  }
+});
+
+test('zaczynający się zmieniają: nikt nie zaczyna dwa razy z rzędu', () => {
+  for (let t = 0; t < 30; t++) {
+    const memory = { used: [], impostors: [] };
+    const firsts = [];
+    for (let i = 0; i < 12; i++) firsts.push(E.createRound(['a', 'b', 'c'], E.DEFAULT_SETTINGS, memory).order[0]);
+    firsts.forEach((x, i) => assert.notEqual(x, firsts[i - 1], `ta sama osoba zaczyna dwa razy: ${firsts}`));
+  }
+  // Przy czterech osobach każdy zaczyna, zanim ktoś zacznie drugi raz (o ile nie jest akurat impostorem).
+  const memory = { used: [], impostors: [] };
+  const firsts = Array.from({ length: 40 }, () => E.createRound(['a', 'b', 'c', 'd'], E.DEFAULT_SETTINGS, memory).order[0]);
+  for (const id of ['a', 'b', 'c', 'd']) assert.ok(firsts.filter((x) => x === id).length >= 7, `${id} prawie nie zaczyna: ${firsts}`);
 });

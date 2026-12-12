@@ -63,6 +63,7 @@ try {
   await solo.getByText('Dwie osoby mają ten sam nick').waitFor();
   await solo.getByLabel('Nick gracza 4').fill('Zenek');
   await btn(solo, 'Zmień').last().click();
+  await shot(solo, 'rules-mobile');
   await btn(solo, /^W ciemno/).click();
   await solo.locator('.seg span', { hasText: 'Rundy' }).click();
   for (let i = 0; i < 3; i++) await btn(solo, 'Ile rund: mniej').click();
@@ -98,6 +99,29 @@ try {
   await solo.reload();
   assert.equal(await calm(), !process.env.CALM, 'wybór animacji nie przetrwał odświeżenia');
   await solo.context().close();
+
+  step('gospodarz zamyka przeglądarkę i otwiera pokój od nowa ze swojego linku');
+  {
+    const first = await device('Szef');
+    await first.goto(URL_);
+    await btn(first, 'Stwórz pokój').click();
+    await first.getByLabel('Nick').fill('Szef');
+    await btn(first, 'Stwórz pokój').click();
+    const lone = (await first.locator('.code').innerText()).trim();
+    await first.context().close();
+    // Ten sam człowiek, ale inna przeglądarka (np. link otwarty z Messengera): nie ma tu zapisanego pokoju.
+    const again = await device('Szef');
+    await again.goto(`${URL_}#${lone}`);
+    await again.getByLabel('Nick').fill('Szef');
+    await btn(again, 'Wchodzę').click();
+    await btn(again, 'To mój pokój, otwórz go od nowa').click({ timeout: 40_000 });
+    await again.locator('.ticket .code', { hasText: lone }).waitFor();
+    const guest = await device('Gość');
+    await join(guest, lone);
+    await again.locator('.lobby li', { hasText: 'Gość' }).waitFor();
+    await guest.context().close();
+    await again.context().close();
+  }
 
   step('gospodarz tworzy pokój, reszta wchodzi linkiem');
   const host = await device('Lisek', { width: 1280, height: 800 });
@@ -189,7 +213,12 @@ try {
   await ala.waitForFunction(() => !document.querySelector('.lost'), null, { timeout: 30_000 });
   await ola.waitForFunction(() => !document.querySelector('.lost'), null, { timeout: 30_000 });
   await host.waitForFunction(() => !document.querySelector('.order .away'), null, { timeout: 30_000 });
-  for (const p of [ala, ola, kuba]) await btn(p, /Głosujmy już/).click();
+  await btn(ala, /Głosujmy już/).click();
+  // Żółty przycisk „Chcesz głosować” wyjeżdżał poza ekran (łapał style słońca z nieba).
+  const want = await btn(ala, /Chcesz głosować/).boundingBox();
+  assert.ok(want.x >= 0 && want.x + want.width <= 390, `przycisk poza ekranem: ${JSON.stringify(want)}`);
+  await shot(ala, 'want-vote');
+  for (const p of [ola, kuba]) await btn(p, /Głosujmy już/).click();
 
   step('głosowanie na impostora i ostatnia szansa');
   for (const { page } of crew) {
@@ -226,7 +255,8 @@ try {
   await ala.locator('dialog .card').click();
   await shot(ala, 'peek');
   await btn(ala, 'Zamknij').last().click();
-  await host.getByText('Opcje gospodarza').click();
+  await btn(host, 'Opcje gospodarza').click();
+  await shot(host, 'host-tools');
   await btn(host, 'Głosowanie teraz').click();
   const victim = second.find((c) => !c.imp && c.page !== host).page;
   for (const p of all) { if (p === victim) await btn(p, 'Wstrzymuję się').click(); else { await p.locator('.pick', { hasText: victim.who }).click(); await btn(p, /^Głosuję/).click(); } }
@@ -249,7 +279,7 @@ try {
   await btn(late, 'Wchodzę').click();
   await late.getByText('Oglądasz').waitFor();
   await shot(late, 'watching');
-  await host.getByText('Opcje gospodarza').click();
+  await btn(host, 'Opcje gospodarza').click();
   await btn(host, 'Przerwij rundę').click();
   await host.locator('dialog').getByRole('button', { name: 'Przerwij' }).click();
   await btn(host, 'Usuń gracza Spóźniony').click();
@@ -270,6 +300,13 @@ try {
   await ola.getByText('Grę zacznie gospodarz, czyli Ala').waitFor({ timeout: 30_000 });
   await ola.locator('.lobby li', { hasText: 'Lisek' }).getByText('rozłączony').waitFor();
   await tv.locator('.tv-ticket .code', { hasText: code2 }).waitFor({ timeout: 40_000 });
+  // Stary link z zaproszeniem dalej działa: prowadzi do nowego pokoju.
+  const newbie = await device('Nowy');
+  await newbie.goto(`${URL_}#${code}`);
+  await newbie.getByLabel('Nick').fill('Nowy');
+  await btn(newbie, 'Wchodzę').click();
+  await newbie.locator('.ticket .code', { hasText: code2 }).waitFor({ timeout: 20_000 });
+  await ala.getByText('Nowy', { exact: true }).waitFor();
   await btn(ala, 'Czat').click();
   await ala.getByText('Lisek zniknął. Pokój prowadzi teraz Ala.').waitFor();
   await btn(ala, 'Zamknij czat').click();

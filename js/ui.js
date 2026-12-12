@@ -152,6 +152,7 @@ export function RoleCard({ role, who, nameOf, onSeen }) {
         <span class="card-facts">
           <span><small>Kategoria</small>${role.cat || 'nieznana'}</span>
           ${imp && html`<span><small>${role.hintType === 'emoji' ? 'Emoji' : 'Podpowiedź'}</small><em class=${role.hintType === 'emoji' ? 'emoji' : ''}>${role.hint || 'brak'}</em></span>`}
+          ${imp && role.emoji && html`<span><small>Emoji</small><em class="emoji">${role.emoji}</em></span>`}
           ${imp && role.partners.length > 0 && html`<span><small>${role.partners.length > 1 ? 'Wspólnicy' : 'Wspólnik'}</small>${role.partners.map(nameOf).join(', ')}</span>`}
           ${w && html`<span class="card-wild"><small><${Icon} n=${w.icon} size=${16} /> Dzika karta: ${w.name}</small>${w.desc}${role.wild.target && html` <b>${role.wild.kind === 'lawyer' ? 'Klient' : 'Czysta karta'}: ${nameOf(role.wild.target)}</b>`}</span>`}
         </span>
