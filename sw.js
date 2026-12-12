@@ -1,7 +1,7 @@
 // Dzięki temu tryb na jednym telefonie działa bez internetu.
 // Zawsze najpierw pytamy serwer, czy plik się zmienił (bez zmian odpowiada jednym krótkim "304"),
 // więc nowa wersja jest u graczy od razu, a nie po kilku minutach. Kopia z telefonu wchodzi, gdy sieć milczy.
-const CACHE = 'impostor-4';
+const CACHE = 'impostor-5';
 const PATIENCE = 4000;
 const FILES = [
   './', 'css/style.css', 'manifest.webmanifest', 'img/icon.svg', 'img/icon-192.png',
@@ -16,6 +16,12 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) =
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const copy = async () => (await caches.open(CACHE)).match(e.request, { ignoreSearch: true });
+  // Czcionki, biblioteki i obrazki prawie się nie zmieniają (a przy zmianie rośnie numer CACHE),
+  // więc biorą się prosto z telefonu i nie czekają na sieć. Na słabym zasięgu to kilka zapytań mniej.
+  if (/\/(fonts|vendor|img)\//.test(new URL(e.request.url).pathname)) {
+    e.respondWith(copy().then((hit) => hit || fetch(e.request)));
+    return;
+  }
   const fresh = fetch(e.request, { cache: 'no-cache' }).then(async (res) => {
     if (res.ok) { const c = res.clone(); e.waitUntil(caches.open(CACHE).then((cache) => cache.put(e.request, c)).catch(() => {})); }
     return res;

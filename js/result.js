@@ -3,7 +3,7 @@ import { html, useEffect, useState } from '../vendor/preact-htm.js';
 import { WILD } from './engine.js';
 import { Icon } from './icons.js';
 import { Avatar, Sheep } from './art.js';
-import { Scene, CountUp, Btn, count, toast } from './ui.js';
+import { Scene, CountUp, Btn, count, toast, Confetti } from './ui.js';
 import { sfx } from './sound.js';
 
 const TEXT = {
@@ -29,7 +29,7 @@ export function Result({ r, players, scores, rates, rate }) {
   const by = (id) => players.find((p) => p.id === id) || { nick: 'Ktoś', avatar: 'duch' };
   const [title, sub] = TEXT[r.reason];
   const good = r.winner === 'crew';
-  useEffect(() => { const t = setTimeout(() => (good ? sfx.win() : sfx.lose()), 900); return () => clearTimeout(t); }, []);
+  useEffect(() => { sfx.reveal(); const t = setTimeout(() => (good ? sfx.win() : sfx.lose()), 1250); return () => clearTimeout(t); }, []);
   const w = r.wild && WILD[r.wild.kind];
   const votes = r.votes && Object.entries(r.votes).filter(([, t]) => t.length);
   const guesses = Object.entries(r.guesses || {});
@@ -73,7 +73,7 @@ export function Podium({ data, players, tv }) {
   const top = data.places.slice(0, 3);
   const champs = data.places.filter((p) => p.place === 1).map((p) => by(p.id).nick);
   useEffect(() => { const t = setTimeout(() => sfx.win(), 900); return () => clearTimeout(t); }, []);
-  return html`
+  return html`<${Confetti} />
     <${Scene} size="podium-scene" t=${0.3}><ol class="podium">${[top[1], top[0], top[2]].filter(Boolean).map((p) => html`<li key=${p.id} class=${`p${p.place}`}>
       <div class="podium-who"><${Avatar} id=${by(p.id).avatar} size=${p.place === 1 ? 104 : 78} /><b>${by(p.id).nick}</b></div><div class="step"><span>${p.place}</span><small>${count(p.score, 'punkt', 'punkty', 'punktów')}</small></div></li>`)}</ol><//>
     <div class="col result"><header class="result-head"><h1>${champs.length > 1 ? 'Remis na szczycie' : `Mecz wygrywa ${champs[0]}`}</h1></header>

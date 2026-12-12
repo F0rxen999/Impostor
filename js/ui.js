@@ -109,7 +109,7 @@ export function useLeft(left) {
 /** Tyka przez ostatnie 10 sekund. */
 export function useTicking(ms, active = true) {
   const s = Math.ceil((ms ?? 1e9) / 1000);
-  useEffect(() => { if (active && s <= 10 && s > 0) sfx.tick(); }, [s, active]);
+  useEffect(() => { if (active && s <= 10 && s > 0) (s <= 3 ? sfx.warn : sfx.tick)(); }, [s, active]);
 }
 
 /** Liczba, która dolicza się na oczach. */
@@ -128,6 +128,19 @@ export function CountUp({ from, to, wait = 0 }) {
     return () => cancelAnimationFrame(raf);
   }, [from, to]);
   return n;
+}
+
+// ---------- konfetti ----------
+const CONFETTI = ['#ec7746', '#efc05c', '#f6f1e6', '#a8c5b9', '#eab8a0', '#7fb38f'];
+/** Garść kolorowych papierków na koniec meczu. Same animacje CSS, po 4 sekundach znikają. */
+export function Confetti({ n = 42 }) {
+  const [bits] = useState(() => Array.from({ length: n }, (_, i) => ({
+    '--x': `${(Math.random() * 100).toFixed(1)}vw`, '--d': `${(Math.random() * 0.9).toFixed(2)}s`, '--t': `${(2.2 + Math.random() * 1.6).toFixed(2)}s`,
+    '--r': `${Math.round(360 + Math.random() * 720) * (i % 2 ? 1 : -1)}deg`, '--s': `${(Math.random() * 40 - 20).toFixed(0)}vw`, background: CONFETTI[i % CONFETTI.length],
+  })));
+  const [on, setOn] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setOn(false), 4800); return () => clearTimeout(t); }, []);
+  return on && html`<div class="confetti" aria-hidden="true">${bits.map((st, i) => html`<i key=${i} style=${st}></i>`)}</div>`;
 }
 
 // ---------- karta z rolą ----------

@@ -40,6 +40,7 @@ export function Online({ session, exit, reopen }) {
     else if (ev.t === 'fx') {
       const id = Math.random();
       setFx((l) => [...l.slice(-14), { id, e: ev.e, nick: ev.nick, x: 10 + Math.random() * 72 }]);
+      sfx.pop();
       setTimeout(() => setFx((l) => l.filter((f) => f.id !== id)), 2350);
     }
   }); }, [session]);
@@ -55,8 +56,11 @@ export function Online({ session, exit, reopen }) {
       if (v.phase === 'vote') { sfx.dusk(); buzz([80, 60, 160]); setChatOpen(false); }
     }
     if (v.phase === 'lobby' && was.n && v.players.length > was.n) sfx.join();
+    else if (v.phase === 'lobby' && was.n && v.players.length < was.n) sfx.leave();
+    const msg = v.chat.at(-1);
+    if (was.msg !== undefined && msg && msg.n > was.msg && msg.from !== v.me && !msg.sys && !msg.react) sfx.msg();
     if (v.phase === 'clues' && v.turn === v.me && was.turn !== v.turn) { sfx.turn(); buzz(60); }
-    prev.current = { phase: v.phase, n: v.players.length, turn: v.turn };
+    prev.current = { phase: v.phase, n: v.players.length, turn: v.turn, msg: v.chat.at(-1)?.n || 0 };
   });
 
   const end = session.status === 'ended' ? session.bye : ['missing', 'offline'].includes(session.status) ? session.status : null;
@@ -231,7 +235,7 @@ function Vote({ v, act, by, nameOf, left }) {
   return html`<${Scene} night size="head"><div class="phase"><h1>${v.role ? 'Kto jest impostorem?' : 'Trwa głosowanie'}</h1><${SmallTime} left=${left} /></div><//>
     <div class="col">${v.role && html`<p class="lead">${v.impCount > 1 ? `Impostorów jest ${v.impCount}, zaznacz tyle osób.` : 'Głosy są tajne aż do końca.'}</p><${PlayerPick} players=${others} picked=${shown} disabled=${sent} marks=${marks} toggle=${(id) => setPicked(togglePick(picked, id, v.impCount))} />`}
       <${Waiting} ids=${v.order} by=${by} done=${v.voted} />
-      ${v.role && html`<div class="actions stick">${sent ? html`<p class="waitline">Głos oddany. Czekamy na resztę.</p>` : html`<${Btn} icon="vote" disabled=${!picked.length} onClick=${() => act({ t: 'vote', ids: picked })}>${picked.length ? `Głosuję: ${picked.map(nameOf).join(', ')}` : 'Wybierz podejrzanego'}<//><${Btn} kind="ghost" onClick=${() => act({ t: 'vote', ids: [] })}>Wstrzymuję się<//>`}</div>`}</div>`;
+      ${v.role && html`<div class="actions stick">${sent ? html`<p class="waitline">Głos oddany. Czekamy na resztę.</p>` : html`<${Btn} icon="vote" disabled=${!picked.length} onClick=${() => { sfx.vote(); buzz(30); act({ t: 'vote', ids: picked }); }}>${picked.length ? `Głosuję: ${picked.map(nameOf).join(', ')}` : 'Wybierz podejrzanego'}<//><${Btn} kind="ghost" onClick=${() => act({ t: 'vote', ids: [] })}>Wstrzymuję się<//>`}</div>`}</div>`;
 }
 
 function Guess({ v, act, by, nameOf, left }) {
