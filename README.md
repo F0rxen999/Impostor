@@ -14,7 +14,7 @@ Wszyscy znają hasło. Jeden tylko udaje. Imprezowa gra w skojarzenia i blefowan
 
 ## Co jest w środku
 
-- Ponad 1000 haseł w 18 kategoriach i własne hasła. Kciuk w dół po rundzie i hasło już nie wypadnie.
+- Ponad 2000 haseł w 18 kategoriach i własne hasła. Kciuk w dół po rundzie i hasło już nie wypadnie.
 - 1–3 impostorów, podpowiedź słowna, emoji albo żadna.
 - Gotowe zestawy zasad: Klasyk, Chaos, W ciemno.
 - Tryb w ciemno: impostor dostaje podobne hasło (Pizza i Zapiekanka) i nie wie, że to on.

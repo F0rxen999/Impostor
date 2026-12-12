@@ -69,7 +69,82 @@ Kisiel | Deser | 🧒
 Zupka chińska | Student | 🎓
 Wata cukrowa | Wesołe miasteczko | 🎡
 Guma do żucia | Pod ławką | 🫧
-Hot-dog | Stacja | ⛽` },
+Hot-dog | Stacja | ⛽
+Gołąbki | Zawijanie | 🌯
+Kotlet mielony | Stołówka | 🏫
+Barszcz czerwony | Uszka | 🎄
+Krokiety | Panierka | 🥖
+Kopytka | Sos | 🐴
+Pyzy | Kluski | ⚪
+Racuchy | Jabłka | 👵
+Kaszanka | Grill | ⚫
+Golonka | Piwo | 🍺
+Flaki | Zupa | 🐄
+Zupa ogórkowa | Kwaśne | 🥒
+Chłodnik | Lato | 💗
+Grochówka | Wojsko | 🪖
+Mizeria | Śmietana | 🥗
+Kluski śląskie | Dziurka | 🕳️
+Śledź | Wódka | 🐟
+Tatar | Surowe | 🥚
+Pasztet | Kanapka | 🍞
+Smalec | Skwarki | 🐷
+Paluszki | Słone | 🥨
+Precel | Supeł | 🪢
+Bajgiel | Dziura | 🍩
+Croissant | Francja | 🥐
+Lasagne | Warstwy | 📚
+Ravioli | Nadzienie | 🇮🇹
+Tacos | Meksyk | 🌮
+Burrito | Tortilla | 🌯
+Nachos | Ser | 🎬
+Pad thai | Orzeszki | 🥜
+Ramen | Bulion | 🍜
+Curry | Ostre | 🌶️
+Falafel | Ciecierzyca | 🧆
+Hummus | Pasta | 🥙
+Kimchi | Kapusta | 🇰🇷
+Gyros | Grecja | 🥙
+Kurczak z rożna | Rożno | 🔄
+Nuggetsy | Kurczak | 📦
+Skrzydełka | Ostry sos | 🍗
+Rogal świętomarciński | Listopad | 🐴
+Makowiec | Święta | ⚫
+Piernik | Toruń | ❤️
+Faworki | Tłusty czwartek | 🎀
+Babka | Wielkanoc | 🐣
+Drożdżówka | Piekarnia | 🌀
+Eklerka | Krem | ⚡
+Tiramisu | Kawa | 🇮🇹
+Brownie | Czekolada | 🟫
+Muffinka | Papilotka | 🧁
+Budyń | Mleko | 🍮
+Galaretka | Trzęsie się | 🫨
+Kukurydza | Kolby | 🌽
+Ziemniaki | Obiad | 🥔
+Marchewka | Królik | 🐰
+Brokuł | Drzewko | 🌳
+Grzyby | Las | 🧺
+Ogórek | Zielone | 🥒
+Pomarańcza | Witamina C | 🍊
+Jabłko | Sad | 🍎
+Winogrona | Kiść | 🍇
+Wiśnie | Pestki | 🍒
+Kokos | Palma | 🌴
+Mango | Tropiki | 🌴
+Orzechy | Wiewiórka | 🐿️
+Pistacje | Zielone | 🥜
+Lemoniada | Lato | 🍋
+Kompot | Babcia | 🫙
+Sok pomarańczowy | Śniadanie | 🧃
+Woda gazowana | Bąbelki | 💧
+Mleko | Krowa | 🥛
+Kakao | Kubek | ☕
+Energetyk | Puszka | ⚡
+Majonez | Sałatka | 🥚
+Sól | Przyprawa | 🧂
+Cukier | Słodkie | 🍬
+Pieprz | Kichanie | 🤧` },
 
   {
     id: 'zwierzeta', name: 'Zwierzęta', icon: 'paw', words: `
@@ -136,7 +211,73 @@ Osa | Żądło | 🥤
 Owca | Wełna | 🧶
 Koza | Broda | 🏔️
 Osioł | Upór | 🧅
-Kret | Kopiec | ⛳` },
+Kret | Kopiec | ⛳
+Tygrys | Paski | 🐅
+Gepard | Szybki | 💨
+Lampart | Cętki | 🌳
+Ryś | Pędzelki | 👂
+Goryl | Klatka piersiowa | 🦍
+Szympans | Banany | 🍌
+Kangur | Torba | 🦘
+Struś | Głowa w piasku | 🏜️
+Nosorożec | Róg | 🛡️
+Bawół | Stado | 🐃
+Łoś | Łopaty | 🌲
+Sarna | Łąka | 🌿
+Borsuk | Nora | 🕳️
+Kuna | Samochód | 🚗
+Fretka | Długa | 🧦
+Świnka morska | Klatka | 🥕
+Królik | Uszy | 🥕
+Kanarek | Śpiew | 🎶
+Wróbel | Okruszki | 🍞
+Kruk | Czarny | ⚫
+Sroka | Błyskotki | 💍
+Dzięcioł | Stukanie | 🌳
+Kukułka | Zegar | 🕰️
+Jaskółka | Wiosna | 🌸
+Mewa | Frytki | 🍟
+Pelikan | Dziób | 🪣
+Koliber | Malutki | 🌺
+Indyk | Święto | 🇺🇸
+Kogut | Budzik | ⏰
+Gęś | Pierze | 🪶
+Kaczka dziwaczka | Wierszyk | 📖
+Foka | Klaskanie | 👏
+Mors | Wąsy | 🧊
+Niedźwiedź polarny | Biały | ❄️
+Wydra | Rzeka | 🌊
+Meduza | Parzy | 🌊
+Rozgwiazda | Ramiona | ⭐
+Konik morski | Ojciec | 🌊
+Płaszczka | Płaska | 🏖️
+Piranie | Zęby | 🦷
+Węgorz | Śliski | 🐍
+Szczupak | Wędka | 🎣
+Jaszczurka | Ogon | 🪨
+Gekon | Ściana | 🧱
+Anakonda | Dusi | 🌿
+Kobra | Flet | 🪈
+Skorpion | Kolec | 🏜️
+Kleszcz | Trawa | 🌾
+Pchła | Swędzi | 🐕
+Wesz | Szkoła | 💇
+Karaluch | Przetrwa | ☢️
+Mucha | Brzęczy | 🗞️
+Konik polny | Skacze | 🌾
+Świetlik | Świeci | ✨
+Trzmiel | Puchaty | 🌸
+Chrabąszcz | Maj | 🌳
+Dżdżownica | Deszcz | 🌧️
+Pancernik | Kulka | ⚪
+Mrówkojad | Język | 👅
+Lemur | Madagaskar | 🌴
+Surykatka | Warta | 👀
+Hiena | Śmiech | 😂
+Kapibara | Spokój | 🧘
+Alpaka | Wełna | 🧶
+Lama | Pluje | 💦
+Jak | Tybet | 🏔️` },
 
   {
     id: 'przedmioty', name: 'Przedmioty', icon: 'lamp', words: `
@@ -199,7 +340,81 @@ Wentylator | Upał | 🌀
 Kostka Rubika | Kolory | 🟥
 Szachownica | Król | ♟️
 Namiot | Biwak | 🏕️
-Dzwonek | Przerwa | 🔔` },
+Dzwonek | Przerwa | 🔔
+Telewizor | Salon | 📺
+Konsola | Pad | 🎮
+Powerbank | Bateria | 🔋
+Ładowarka | Kabel | 🔌
+Przedłużacz | Gniazdka | 🔌
+Pendrive | Pliki | 💾
+Router | Wi-Fi | 📶
+Smartwatch | Nadgarstek | ⌚
+Aparat | Zdjęcia | 📸
+Tablet | Ekran | 📱
+Kamera | Nagranie | 🎥
+Ołówek | Gumka | ✏️
+Linijka | Centymetry | 📏
+Zszywacz | Biuro | 📎
+Spinacz | Papier | 🖇️
+Taśma klejąca | Paczka | 📦
+Kredki | Kolory | 🌈
+Zeszyt | Kratka | 📓
+Kalendarz | Daty | 📅
+Koperta | List | ✉️
+Szuflada | Biurko | 🗄️
+Szafa | Ubrania | 👗
+Wieszak | Kurtka | 🧥
+Kanapa | Salon | 🛋️
+Fotel | Bujany | 🪑
+Stół | Obiad | 🍽️
+Firanka | Okno | 🪟
+Kołdra | Ciepło | 🛏️
+Materac | Dmuchany | 💨
+Wanna | Piana | 🛁
+Prysznic | Woda | 🚿
+Sedes | Deska | 🚽
+Zmywarka | Naczynia | 🍽️
+Patelnia | Smażenie | 🍳
+Łyżka | Zupa | 🥄
+Talerz | Obiad | 🍽️
+Durszlak | Dziurki | 🍝
+Tarka | Ser | 🧀
+Otwieracz | Kapsel | 🍺
+Termos | Ciepła herbata | ☕
+Bidon | Rower | 🚲
+Lunchbox | Szkoła | 🍱
+Śrubokręt | Śrubki | 🔩
+Piła | Drewno | 🪵
+Kombinerki | Drut | 🔧
+Taśma miernicza | Metry | 📐
+Łopata | Ogród | 🌱
+Wąż ogrodowy | Podlewanie | 💧
+Kosiarka | Trawnik | 🌿
+Grill | Kiełbaski | 🔥
+Leżak | Plaża | ☀️
+Hamak | Drzewa | 🌳
+Sanki | Zima | ❄️
+Hulajnoga elektryczna | Wypożyczalnia | 🛴
+Kask | Głowa | ⛑️
+Rękawiczki | Zima | 🧤
+Szalik | Szyja | 🧣
+Czapka | Głowa | 🧢
+Pasek | Spodnie | 👖
+Krawat | Garnitur | 👔
+Zegarek | Godzina | ⌚
+Pierścionek | Zaręczyny | 💍
+Perfumy | Zapach | 🌸
+Szminka | Usta | 💄
+Grzebień | Włosy | 💇
+Maszynka do golenia | Broda | 🪒
+Plaster | Skaleczenie | 🩹
+Termometr | Gorączka | 🤒
+Strzykawka | Igła | 💉
+Świeczka | Płomień | 🕯️
+Zapałki | Pudełko | 🔥
+Klocki | Budowanie | 🧱
+Pluszak | Przytulanie | 🧸
+Piłka | Kopanie | ⚽` },
 
   {
     id: 'miejsca', name: 'Miejsca', icon: 'pin', words: `
@@ -260,7 +475,72 @@ Stacja kosmiczna | Nieważkość | 🧑‍🚀
 Tor kartingowy | Kask | 🏁
 Escape room | Zagadki | 🗝️
 Akademik | Wspólna kuchnia | 🍜
-Komisariat | Zeznania | 🍩` },
+Komisariat | Zeznania | 🍩
+Supermarket | Koszyk | 🛒
+Galeria handlowa | Sklepy | 🛍️
+Bazar | Targowanie | 🥕
+Restauracja | Menu | 🍽️
+Kawiarnia | Latte | ☕
+Bar mleczny | Tanio | 🥛
+Pub | Piwo | 🍺
+Klub | Muzyka | 🪩
+Kręgielnia | Kule | 🎳
+Aquapark | Zjeżdżalnia | 💦
+Wesołe miasteczko | Karuzela | 🎡
+Lodowisko | Łyżwy | ⛸️
+Kemping | Przyczepa | 🏕️
+Schronisko górskie | Szlak | 🥾
+Molo | Spacer | 🌊
+Port | Statki | ⚓
+Wyspa | Woda | 🏝️
+Dżungla | Liany | 🌴
+Bagno | Błoto | 🐸
+Łąka | Kwiaty | 🌼
+Pole kukurydzy | Labirynt | 🌽
+Gospodarstwo | Zwierzęta | 🚜
+Stajnia | Siano | 🐴
+Ul | Miód | 🐝
+Akwarium | Szyba | 🐠
+Planetarium | Gwiazdy | 🌌
+Obserwatorium | Teleskop | 🔭
+Ratusz | Burmistrz | 🏛️
+Sejm | Posłowie | 🏛️
+Ambasada | Wiza | 🛂
+Bank | Kredyt | 🏦
+Lombard | Zastaw | 💍
+Pralnia | Pranie | 🧺
+Myjnia | Piana | 🚗
+Parking | Miejsce | 🅿️
+Autostrada | Bramki | 🛣️
+Rondo | Kółko | 🔄
+Most | Rzeka | 🌉
+Tunel | Ciemno | 🚇
+Przystanek | Autobus | 🚏
+Pociąg | Wagon | 🚆
+Samolot | Okno | ✈️
+Statek wycieczkowy | Morze | 🚢
+Łazienka | Lustro | 🪞
+Kuchnia | Gotowanie | 🍳
+Sypialnia | Łóżko | 🛏️
+Korytarz | Drzwi | 🚪
+Toaleta | Kolejka | 🚻
+Przebieralnia | Zasłonka | 👕
+Gabinet lekarski | Recepta | 🩺
+Porodówka | Dziecko | 👶
+Salon tatuażu | Igła | 🖋️
+Salon gier | Automaty | 🕹️
+Studio nagrań | Mikrofon | 🎙️
+Wybieg dla psów | Patyk | 🐕
+Ogród botaniczny | Rośliny | 🌿
+Sklep zoologiczny | Karma | 🐹
+Kwiaciarnia | Bukiet | 💐
+Księgarnia | Półki | 📚
+Antykwariat | Stare | 📜
+Sklep z pamiątkami | Magnes | 🧲
+Czytelnia | Cisza | 🤫
+Pokój nauczycielski | Kawa | ☕
+Szatnia | Wieszaki | 🧥
+Boisko | Bramki | ⚽` },
 
   {
     id: 'zawody', name: 'Zawody', icon: 'briefcase', words: `
@@ -315,7 +595,70 @@ Ogrodnik | Sekator | 🌹
 Kominiarz | Dach | 🍀
 Kanar | Bilety do kontroli | 🚋
 Wróżka | Przyszłość | 🔮
-Szpieg | Fałszywe imię | 🕶️` },
+Szpieg | Fałszywe imię | 🕶️
+Pielęgniarka | Zastrzyk | 💉
+Chirurg | Skalpel | 🔪
+Farmaceuta | Recepta | 💊
+Okulista | Litery | 👁️
+Fizjoterapeuta | Masaż | 💆
+Kosmetyczka | Paznokcie | 💅
+Kasjer | Paragon | 🧾
+Sprzedawca | Lada | 🛒
+Magazynier | Wózek widłowy | 📦
+Piekarz | Wcześnie rano | 🥖
+Cukiernik | Krem | 🎂
+Rzeźnik | Mięso | 🔪
+Mechanik | Klucz | 🔧
+Spawacz | Iskry | ⚡
+Stolarz | Drewno | 🪚
+Murarz | Cegły | 🧱
+Malarz pokojowy | Wałek | 🖌️
+Dekarz | Wysokość | 🏠
+Ślusarz | Zamek | 🔐
+Szewc | Buty | 👞
+Kierowca TIR-a | Trasa | 🚛
+Maszynista | Tory | 🚂
+Kapitan statku | Ster | ⚓
+Marynarz | Morze | 🌊
+Żołnierz | Mundur | 🪖
+Komandos | Akcja | 🎯
+Pilot myśliwca | Prędkość | ✈️
+Kosmonauta | Rakieta | 🚀
+Naukowiec | Doświadczenie | 🔬
+Archeolog | Wykopaliska | 🦴
+Bibliotekarz | Cisza | 📚
+Dziennikarz | Artykuł | 📰
+Prezenter pogody | Mapa | 🌦️
+Pisarz | Książka | ✍️
+Tłumacz | Języki | 🌍
+Malarz | Płótno | 🎨
+Rzeźbiarz | Kamień | 🗿
+Muzyk | Koncert | 🎸
+Dyrygent | Batuta | 🎼
+Tancerz | Scena | 💃
+Komik | Żarty | 🎤
+Model | Wybieg | 📸
+Streamer | Czat | 🎮
+Grafik | Komputer | 🖥️
+Księgowy | Faktury | 🧮
+Bankier | Pieniądze | 💰
+Agent nieruchomości | Mieszkanie | 🏠
+Komornik | Zajęcie | 📋
+Rektor | Uczelnia | 🎓
+Dyrektor szkoły | Gabinet | 🏫
+Przedszkolanka | Dzieci | 🧸
+Niania | Opieka | 👶
+Sprzątaczka | Mop | 🧹
+Śmieciarz | Kontener | 🗑️
+Leśniczy | Las | 🌲
+Pszczelarz | Ule | 🐝
+Treser | Zwierzęta | 🐕
+Kaskader | Upadki | 💥
+Sommelier | Wino | 🍷
+Barista | Kawa | ☕
+Sushi master | Ryba | 🍣
+Szef kuchni | Czapka | 👨‍🍳
+Zakonnica | Habit | 🙏` },
 
   {
     id: 'klasyka', name: 'Polska klasyka', icon: 'flag', words: `
@@ -372,7 +715,67 @@ Polonez | Parami | 🚙
 Kabaret | Opole | 🤣
 Ptasie mleczko | Słodycze | 🐦
 Prince Polo | Wafelek | 🍫
-Krówka | Ciągnie się | 🍬` },
+Krówka | Ciągnie się | 🍬
+Wigilia | Dwanaście potraw | 🎄
+Pusty talerz | Gość | 🍽️
+Karp w wannie | Łazienka | 🛁
+Sianko pod obrusem | Stół | 🌾
+Kolędnicy | Śpiew | ⭐
+Mikołajki | Prezent | 🎁
+Święconka | Koszyczek | 🧺
+Pisanki | Malowanie | 🥚
+Palma wielkanocna | Niedziela | 🌿
+Topienie Marzanny | Wiosna | 🌊
+Tłusty czwartek | Kalorie | 🍩
+Wszystkich Świętych | Znicze | 🕯️
+Dożynki | Wieniec | 🌾
+Noc Kupały | Wianki | 🌸
+Komunia | Rower | 🚲
+Bierzmowanie | Imię | ✝️
+Imieniny | Kwiaty | 💐
+Kolonie | Lato | 🏕️
+Zielona szkoła | Wycieczka | 🚌
+Sanatorium | Kuracja | 💆
+Ciechocinek | Tężnie | 🌊
+Wakacje nad morzem | Parawan | 🏖️
+Rodzinny grill | Kiełbasa | 🔥
+Niedzielny obiad | Babcia | 🍗
+Kompot z suszu | Święta | 🫙
+Słoiki od mamy | Paczka | 🫙
+Kanapa w folii | Ochrona | 🛋️
+Dywan na ścianie | Ozdoba | 🧶
+Kryształy w kredensie | Szkło | 💎
+Firanki | Okna | 🪟
+Kolejka w PRL | Czekanie | ⏳
+Pocztówka z wakacji | Wakacje | 📮
+Telefon na kartę | Doładowanie | 📱
+Kaseta magnetofonowa | Ołówek | 📼
+Walkman | Słuchawki | 🎧
+Pegasus | Kartridż | 🕹️
+Polsat | Kanał | 📺
+Wiadomości o 19:30 | Dziennik | 📰
+Ranczo Wilkowyje | Ławeczka | 🍺
+Dobranocka | Wieczór | 🌙
+Pan Samochodzik | Przygoda | 🚗
+Akademia Pana Kleksa | Kleksy | 🖋️
+Czterej pancerni i pies | Czołg | 🐕
+Stawka większa niż życie | Szpieg | 🕵️
+Kapitan Bomba | Kosmos | 🚀
+Kaczor Donald | Kaczka | 🦆
+Oranżada | Bąbelki | 🫧
+Lody Bambino | Patyk | 🍦
+Mleko w proszku | Puszka | 🥛
+Chleb ze smalcem | Skwarki | 🍞
+Zapiekanka z Placu Nowego | Kraków | 🥖
+Rogalik z budki | Dworzec | 🥐
+Barszcz z krokietem | Stołówka | 🍵
+Kotlet w panierce | Obiad | 🍖
+Wąsy | Tata | 👨
+Skarpety do sandałów | Lato | 🩴
+Dres | Bazar | 👟
+Kibic na ławce | Mecz | ⚽
+Bocian na kominie | Gniazdo | 🪺
+Polska złota jesień | Liście | 🍂` },
 
   {
     id: 'filmy', name: 'Filmy i seriale', icon: 'film', words: `
@@ -439,7 +842,69 @@ Black Mirror | Niepokój | 📱
 Znachor | Trepanacja | 🩺
 M jak miłość | Kartony | 👵
 Hydrozagadka | As | 🦸
-Rodzinka.pl | Kuchnia | 👨‍👩‍👦‍👦` },
+Rodzinka.pl | Kuchnia | 👨‍👩‍👦‍👦
+Pulp Fiction | Taniec | 💃
+Skazani na Shawshank | Ucieczka | 🔨
+Zielona mila | Cela | ⛓️
+Podziemny krąg | Zasady | 🥊
+Siedem | Grzechy | 🕵️
+Milczenie owiec | Doktor | 🦋
+Obcy | Statek | 👽
+E.T. | Rower | 🚲
+Duchy | Garncarstwo | 🏺
+Pogromcy duchów | Odkurzacz | 👻
+Mamma Mia | Wyspa | 🎤
+Grease | Fryzura | 🚗
+Dirty Dancing | Podnoszenie | 💃
+Pretty Woman | Zakupy | 👠
+Notting Hill | Księgarnia | 📚
+To właśnie miłość | Święta | 💌
+Diabeł ubiera się u Prady | Moda | 👠
+Wredne dziewczyny | Różowe | 💅
+Kac Vegas | Tygrys | 🐅
+American Pie | Szarlotka | 🥧
+Uciekające kurczaki | Ucieczka | 🐔
+Epoka lodowcowa | Żołądź | 🥜
+Kung Fu Panda | Kluski | 🥟
+Gdzie jest Nemo | Ocean | 🐠
+Potwory i spółka | Drzwi | 🚪
+Iniemamocni | Supermoce | 🦸
+Auta | Wyścig | 🏎️
+Ratatuj | Kuchnia | 🐀
+W głowie się nie mieści | Emocje | 😢
+Coco | Gitara | 💀
+Zaplątani | Wieża | 🏰
+Mała syrenka | Morze | 🐚
+Piękna i Bestia | Róża | 🌹
+Kopciuszek | But | 👠
+Królewna Śnieżka | Jabłko | 🍎
+Wall-E | Śmieci | 🤖
+Up | Balony | 🎈
+Mad Max | Pustynia | 🚗
+John Wick | Pies | 🐶
+Mission: Impossible | Agent | 🕶️
+Kill Bill | Zemsta | ⚔️
+Deadpool | Gadanie | 🗡️
+Iron Man | Zbroja | 🤖
+Kapitan Ameryka | Tarcza | 🛡️
+Thor | Młot | ⚡
+Czarna Pantera | Wakanda | 🐆
+Superman | Peleryna | 🦸
+Transformers | Roboty | 🚗
+Ogniem i mieczem | Kozacy | ⚔️
+Potop | Szwedzi | 🌊
+Krzyżacy | Rycerze | ⚔️
+Psy | Policja | 🚓
+Ferdydurke | Szkoła | 🎓
+Kogel-mogel | Wieś | 🥚
+Nie lubię poniedziałku | Tydzień | 📅
+Rejs | Statek | 🚢
+Ucho prezesa | Gabinet | 🏛️
+Wielka woda | Powódź | 🌧️
+Klan | Rodzina | 👪
+Na Wspólnej | Kamienica | 🏘️
+Lombard. Życie pod zastaw | Sklep | 💍
+The Mandalorian | Hełm | 🪖` },
 
   {
     id: 'gry', name: 'Gry wideo', icon: 'gamepad', words: `
@@ -504,7 +969,75 @@ Saper | Flaga | 💣
 Pasjans | Biuro | 🃏
 Geometry Dash | Kolce | 🔺
 Euro Truck Simulator | Spokój | 🚛
-Farming Simulator | Pole | 🚜` },
+Farming Simulator | Pole | 🚜
+Hollow Knight | Robaczek | 🐛
+Celeste | Góra | 🏔️
+Cuphead | Filiżanka | ☕
+Undertale | Szkielet | 💀
+Minecraft Dungeons | Lochy | ⛏️
+Lethal Company | Złom | 🚀
+Phasmophobia | Duchy | 👻
+Dead by Daylight | Hak | 🪝
+Fall Guys | Fasolki | 🫘
+Mario Kart | Skorupa | 🐢
+Super Smash Bros. | Arena | 💥
+Sonic | Pierścienie | 💍
+Crash Bandicoot | Skrzynki | 📦
+Spyro | Smok | 🐉
+Rayman | Bez rąk | 🙌
+Street Fighter | Hadouken | 👊
+Gran Turismo | Wyścigi | 🏎️
+Forza Horizon | Festiwal | 🚗
+Gears of War | Piła | 🪚
+Halo | Hełm | 🪖
+Mass Effect | Kosmos | 🌌
+Starfield | Gwiazdy | 🌠
+Battlefield | Czołgi | 🪖
+Apex Legends | Legendy | 🎯
+Dota 2 | Wieże | 🗼
+StarCraft | Kosmici | 👾
+Age of Empires | Epoki | 🏰
+Settlers | Osadnicy | 🪵
+Cities: Skylines | Miasto | 🏙️
+SimCity | Burmistrz | 🏙️
+RollerCoaster Tycoon | Kolejka | 🎢
+Plants vs. Zombies | Ogród | 🌻
+Hitman | Łysy | 🧑‍🦲
+Far Cry | Wyspa | 🏝️
+Watch Dogs | Hakowanie | 💻
+Mafia | Lata 30. | 🎩
+Max Payne | Zwolnione tempo | 🔫
+Dying Light | Parkour | 🧟
+Frostpunk | Mróz | ❄️
+This War of Mine | Przetrwanie | 🏚️
+Kroniki Myrtany | Mod | 🗡️
+Hearthstone | Karty | 🃏
+FIFA Ultimate Team | Paczki | 📦
+NBA 2K | Kosz | 🏀
+Tony Hawk's Pro Skater | Deskorolka | 🛹
+Just Dance | Taniec | 💃
+Guitar Hero | Gitara | 🎸
+Wii Sports | Kontroler | 🎳
+Duck Hunt | Pies | 🦆
+Space Invaders | Najeźdźcy | 👾
+Snake | Nokia | 🐍
+Sudoku | Cyfry | 🔢
+Kółko i krzyżyk | Kratki | ❌
+Chińczyk | Pionki | 🎲
+Monopoly | Ulice | 🎩
+Uno | Kolory | 🃏
+Jenga | Wieża | 🧱
+Twister | Kropki | 🔴
+Kalambury | Pokazywanie | 🤹
+Wisielec | Literki | 🪢
+Statki | Plansza | 🚢
+Grzybobranie (planszówka) | Koszyk | 🍄
+Pokémon GO | Spacer | 📍
+Clash of Clans | Wioska | 🏰
+Slither.io | Węże | 🐍
+Agar.io | Kropki | ⚪
+Kurnik | Strona | 🐔
+Gartic Phone | Rysowanie | ✏️` },
 
   {
     id: 'marki', name: 'Marki', icon: 'tag', words: `
@@ -567,7 +1100,80 @@ Duolingo | Groźby | 🦉
 Nokia | Niezniszczalna | 🐍
 Toyota | Nie psuje się | 🚗
 Ryanair | Tanie loty | 🧳
-Nutella | Łyżka | 🌰` },
+Nutella | Łyżka | 🌰
+Puma | Kot | 👟
+Reebok | Trampki | 👟
+New Balance | Literka | 👟
+Vans | Deskorolka | 🛹
+Converse | Gwiazda | ⭐
+The North Face | Kurtka | 🏔️
+Zara | Sieciówka | 👗
+H&M | Sieciówka | 👕
+Reserved | Polska | 👕
+Primark | Tanio | 🛍️
+Shein | Paczka | 📦
+Temu | Chiny | 📦
+AliExpress | Czekanie | 🐢
+eBay | Licytacja | 🔨
+Vinted | Używane | 👚
+Pepco | Tanio | 🧺
+Action | Drobiazgi | 🛒
+Auchan | Hipermarket | 🛒
+Kaufland | Sklep | 🛒
+Carrefour | Sklep | 🛒
+Leroy Merlin | Remont | 🔨
+Empik | Książki | 📚
+Burger King | Korona | 👑
+Subway | Kanapka | 🥖
+Pizza Hut | Daszek | 🏠
+Domino's | Pizza | 🍕
+Costa Coffee | Kubek | ☕
+Haribo | Żelki | 🐻
+Milka | Fioletowe | 🐄
+Kinder | Niespodzianka | 🥚
+M&M's | Kolorowe | 🔴
+Oreo | Ciastko | 🥛
+Lay's | Chipsy | 🥔
+Pringles | Tuba | 🥫
+Monster | Puszka | 🟢
+Fanta | Pomarańcza | 🍊
+Sprite | Cytryna | 🍋
+Heineken | Zielone | 🍺
+Lech | Piwo | 🍺
+Żywiec | Górale | 🍺
+Lipton | Torebka | 🫖
+Nescafé | Rozpuszczalna | ☕
+Danone | Jogurt | 🥛
+Mlekovita | Nabiał | 🥛
+Ferrari | Czerwone | 🐎
+Lamborghini | Byk | 🐂
+Porsche | Sportowe | 🏎️
+Volkswagen | Ludowy | 🚗
+Fiat | Włochy | 🇮🇹
+Škoda | Czechy | 🚗
+Opel | Błyskawica | ⚡
+Honda | Japonia | 🏍️
+Harley-Davidson | Motocykl | 🏍️
+Canon | Aparat | 📸
+Sony | Japonia | 🎮
+Nintendo | Japonia | 🍄
+Huawei | Chiny | 📱
+Xiaomi | Telefon | 📱
+Intel | Procesor | 💻
+Nvidia | Karta graficzna | 🎮
+Instagram | Zdjęcia | 📸
+Snapchat | Duch | 👻
+WhatsApp | Wiadomości | 💬
+Messenger | Czat | 💬
+X | Ptak | 🐦
+ChatGPT | Sztuczna inteligencja | 🤖
+Wikipedia | Encyklopedia | 📖
+PKP | Pociąg | 🚆
+LOT | Przewoźnik | ✈️
+Pyszne.pl | Jedzenie | 🛵
+Glovo | Żółte | 🛵
+Revolut | Karta | 💳
+BLIK | Kod | 🔢` },
 
   {
     id: 'geografia', name: 'Geografia', icon: 'globe', words: `
@@ -630,7 +1236,74 @@ Las Vegas | Ślub | 🎰
 Czarnobyl | Promieniowanie | ☢️
 Trójkąt Bermudzki | Zaginięcia | 🛩️
 Atlantyda | Mit | 🫧
-Watykan | Papież | 🔑` },
+Watykan | Papież | 🔑
+Poznań | Koziołki | 🐐
+Szczecin | Port | ⚓
+Lublin | Wschód | 🌅
+Białystok | Podlasie | 🌲
+Katowice | Śląsk | ⛏️
+Toruń | Pierniki | 🍪
+Zakopane | Góralski | 🎿
+Hel | Półwysep | 🐟
+Częstochowa | Pielgrzymka | 🙏
+Wieliczka | Sól | 🧂
+Malbork | Zamek | 🏰
+Berlin | Mur | 🧱
+Praga | Most | 🌉
+Wiedeń | Walc | 🎻
+Budapeszt | Termy | ♨️
+Amsterdam | Rowery | 🚲
+Barcelona | Gaudí | 🏛️
+Madryt | Stolica | 🇪🇸
+Lizbona | Tramwaj | 🚋
+Ateny | Antyk | 🏛️
+Stambuł | Bazar | 🕌
+Moskwa | Plac | ❄️
+Pekin | Mur | 🧱
+Tokio | Neony | 🗼
+Seul | K-pop | 🎤
+Bangkok | Tuk-tuk | 🛺
+Bali | Rajska wyspa | 🌺
+Malediwy | Domki na wodzie | 🏝️
+Kenia | Safari | 🦒
+Republika Południowej Afryki | Przylądek | 🦁
+Maroko | Kasba | 🐪
+Tunezja | All inclusive | 🏖️
+Kuba | Cygara | 🚬
+Jamajka | Reggae | 🎶
+Kolumbia | Kawa | ☕
+Chile | Długi kraj | 🌶️
+Kalifornia | Słońce | 🌴
+Floryda | Aligatory | 🐊
+Hollywood | Gwiazdy | ⭐
+Miami | Plaża | 🌴
+Chicago | Wiatr | 🌬️
+San Francisco | Most | 🌉
+Wielka Brytania | Wyspa | 🫖
+Irlandia | Zielona | ☘️
+Szkocja | Kilt | 🎶
+Belgia | Gofry | 🧇
+Dania | Klocki | 🧱
+Austria | Alpy | 🏔️
+Słowacja | Sąsiad | 🏔️
+Litwa | Sąsiad | 🏰
+Rumunia | Drakula | 🧛
+Bułgaria | Złote Piaski | 🏖️
+Cypr | Wyspa | ☀️
+Malta | Wyspa | ⛵
+Sycylia | Wyspa | 🍋
+Alpy | Narty | ⛷️
+Himalaje | Szczyty | 🏔️
+Nil | Rzeka | 🐊
+Missisipi | Parowiec | 🚢
+Morze Śródziemne | Wakacje | 🌊
+Morze Martwe | Unoszenie | 🧂
+Wodospad Niagara | Beczka | 💦
+Wielki Kanion | Przepaść | 🏜️
+Grenlandia | Lód | 🧊
+Syberia | Mróz | ❄️
+Biegun północny | Mikołaj | 🎅
+Księżyc | Lądowanie | 🌕` },
 
   {
     id: 'hobby', name: 'Sport i hobby', icon: 'bike', words: `
@@ -683,7 +1356,69 @@ Paintball | Siniaki | 🎨
 Kajaki | Wywrotka | 🛶
 Rower | Kolarz na jezdni | 🦵
 Kibicowanie | Ekspert z kanapy | 📣
-Leżenie na kanapie | Dyscyplina | 🛋️` },
+Leżenie na kanapie | Dyscyplina | 🛋️
+Piłka ręczna | Bramka | 🤾
+Hokej | Krążek | 🏒
+Rugby | Jajo | 🏉
+Futbol amerykański | Kask | 🏈
+Baseball | Kij | ⚾
+Badminton | Lotka | 🏸
+Szermierka | Maska | 🤺
+Judo | Kimono | 🥋
+Karate | Pas | 🥋
+MMA | Klatka | 🥊
+Zapasy | Mata | 🤼
+Podnoszenie ciężarów | Sztanga | 🏋️
+Kulturystyka | Mięśnie | 💪
+Pływanie | Basen | 🏊
+Łyżwiarstwo figurowe | Piruet | ⛸️
+Narciarstwo | Stok | ⛷️
+Biathlon | Karabin | 🎯
+Saneczkarstwo | Tor | 🛷
+Kolarstwo | Peleton | 🚴
+Formuła 1 | Bolid | 🏎️
+Rajdy | Pilot | 🚗
+Motocross | Błoto | 🏍️
+Jeździectwo | Siodło | 🐎
+Łucznictwo | Tarcza | 🏹
+Strzelectwo | Cel | 🎯
+Gimnastyka | Kółka | 🤸
+Lekkoatletyka | Bieżnia | 🏃
+Maraton | 42 km | 🏅
+Triathlon | Trzy | 🏊
+Nordic walking | Kijki | 🥢
+Spacer z psem | Smycz | 🐕
+Wędrówki górskie | Szlak | 🥾
+Żeglarstwo | Żagiel | ⛵
+Windsurfing | Deska | 🏄
+Kitesurfing | Latawiec | 🪁
+Rafting | Ponton | 🛶
+Bungee | Lina | 🪢
+Parkour | Skoki | 🧱
+Trampolina | Odbijanie | 🤸
+Rolki | Kółka | 🛼
+Skateboarding | Triki | 🛹
+Gotowanie | Przepis | 👩‍🍳
+Szydełkowanie | Włóczka | 🧶
+Szycie | Maszyna | 🧵
+Rysowanie | Szkicownik | ✏️
+Kaligrafia | Pióro | 🖋️
+Ceramika | Glina | 🏺
+Modelarstwo | Klej | ✈️
+Gra na pianinie | Klawisze | 🎹
+Gra na perkusji | Pałeczki | 🥁
+Czytanie | Książka | 📖
+Gry komputerowe | Pad | 🎮
+Sudoku w gazecie | Długopis | 📰
+Krzyżówki | Hasło | ✏️
+Astronomia | Teleskop | 🔭
+Ornitologia | Lornetka | 🐦
+Akwarystyka | Rybki | 🐠
+Sauna i lodowata woda | Kontrast | 🧖
+Medytacja | Oddech | 🧘
+Pilates | Mata | 🧘
+Zumba | Taniec | 💃
+Spinning | Rowerek | 🚴` },
 
   {
     id: 'sportowcy', name: 'Sportowcy', icon: 'trophy', words: `
@@ -742,7 +1477,64 @@ Zbigniew Boniek | Prezes | 🌙
 Jan Tomaszewski | Wembley | 🧤
 Justyna Kowalczyk | Bieg | 🎿
 Otylia Jędrzejczak | Motylek | 🦋
-Lamine Yamal | Nastolatek | 📚` },
+Lamine Yamal | Nastolatek | 📚
+Kamil Glik | Obrońca | 🛡️
+Łukasz Piszczek | Dortmund | 🟡
+Grzegorz Krychowiak | Pomocnik | 💇
+Jan Bednarek | Obrońca | 🧱
+Nicola Zalewski | Wahadło | 🇮🇹
+Kacper Kozłowski | Młody talent | ⚽
+Wojciech Fibak | Tenis | 🎾
+Magda Linette | Rakieta | 🎾
+Mateusz Ponitka | Kosz | 🏀
+Michał Kubiak | Kapitan | 🏐
+Mariusz Wlazły | Atak | 🏐
+Kamil Semeniuk | Przyjęcie | 🏐
+Natalia Partyka | Paletka | 🏓
+Paweł Fajdek | Młot | 🔨
+Piotr Małachowski | Dysk | 🥏
+Tomasz Majewski | Kula | ⚪
+Renata Mauer | Strzelanie | 🎯
+Robert Korzeniowski | Chód | 🚶
+Irena Szewińska | Bieżnia | 🏃
+Natalia Kaczmarek | Sprint | 🏃
+Ewa Swoboda | Start | 💨
+Maja Włoszczowska | Rower | 🚴
+Michał Kwiatkowski | Tęczowa koszulka | 🌈
+Dawid Kubacki | Skocznia | 🎿
+Piotr Żyła | Śmiech | 😂
+Sven Hannawald | Niemcy | 🎿
+Tomasz Adamek | Pięści | 🥊
+Dariusz Michalczewski | Tygrys | 🐯
+Mamed Chalidow | Klatka | 🥋
+Artur Szpilka | Waga ciężka | 🥊
+Ronaldinho | Uśmiech | 😁
+Zlatan Ibrahimović | Ego | 🦁
+Luis Suárez | Gryzienie | 🦷
+Mohamed Salah | Liverpool | 🇪🇬
+Kevin De Bruyne | Podania | 🇧🇪
+Luka Modrić | Chorwacja | 🇭🇷
+Harry Kane | Anglia | 🏴
+Jude Bellingham | Madryt | ⚪
+Vinícius Júnior | Brazylia | 💃
+Thierry Henry | Arsenal | 🇫🇷
+David Beckham | Rzuty wolne | 🎯
+Andrés Iniesta | Barcelona | 🇪🇸
+Gianluigi Buffon | Bramkarz | 🧤
+Manuel Neuer | Bramkarz | 🧤
+Kobe Bryant | Lakers | 🏀
+Shaquille O'Neal | Wielki | 🏀
+Victor Wembanyama | Wysoki | 🦒
+Simone Biles | Gimnastyka | 🤸
+Eliud Kipchoge | Maraton | 🏃
+Ayrton Senna | Brazylia | 🏎️
+Valentino Rossi | Motocykl | 🏍️
+Fernando Alonso | Hiszpania | 🏎️
+Magnus Carlsen | Szachy | ♟️
+Jon Jones | UFC | 🥋
+Floyd Mayweather | Pieniądze | 💸
+Oleksandr Usyk | Ukraina | 🥊
+Jakub Kiwior | Arsenal | 🛡️` },
 
   {
     id: 'internet', name: 'Polski internet', icon: 'wifi', words: `
@@ -797,7 +1589,60 @@ Kwejk | Gimnazjum | 🕰️
 Nasza Klasa | Śledzik | 🎓
 Gadu-Gadu | Słoneczko | 🌞
 Demotywatory | Czarna ramka | 🖼️
-Chłop na Vinted | Ile za skarpety | 🧦` },
+Chłop na Vinted | Ile za skarpety | 🧦
+Bagi | Gry | 🎮
+Kasix | Stream | 🎮
+Kafar | Freak fight | 🥊
+Boxdel | Wąsy | 🥊
+Major Suchodolski | Patostream | 📹
+Natan Marcoń | Pieniądze | 💸
+Jasiu Kubańczyk | Podróże | 🇨🇺
+Rybson | Gry | 🎮
+Izak | Komentarz | 🎙️
+Pago | Stream | 🎮
+Ewron | Gry | 🎮
+Maffashion | Moda | 👗
+Jessica Mercedes | Moda | 👠
+Julia Kostera | Rap | 🎤
+Lil Masti | Nagrania | 📱
+Ziemniak z Lidla | Wideo | 🥔
+Mordo | Słowo | 🤝
+Polska gurom | Mem | 🇵🇱
+Typowy Seba | Dres | 👟
+Karyna | Paznokcie | 💅
+Madka | Bombelek | 👶
+Wujek z Facebooka | Udostępnienia | 📤
+Łańcuszek szczęścia | Wyślij dalej | 📩
+Zrzutka | Pieniądze | 💸
+Patostreamer | Na żywo | 🔴
+Freak fight | Gala | 🥊
+Fame MMA | Klatka | 🥊
+Prime MMA | Gala | 🥊
+Hotshot | Wideo | 🔥
+Q&A | Pytania | ❓
+Unboxing | Paczka | 📦
+Haul | Zakupy | 🛍️
+Mukbang | Jedzenie | 🍜
+ASMR | Szepty | 👂
+Reaction | Oglądanie | 😮
+Hejter | Komentarz | 😡
+Troll | Prowokacja | 🧌
+Clickbait | Miniaturka | 😱
+Influencer na Bali | Wakacje | 🌴
+Lajk | Serduszko | ❤️
+Hasztag | Krzyżyk | #️⃣
+MrBeast | Wyzwania | 💵
+Pashabiceps | Strzelanka | 🎯
+Rolka | Przewijanie | 📱
+Stories | 24 godziny | ⏳
+Algorytm | Dla ciebie | 🎯
+Fake news | Nieprawda | 📰
+Deepfake | Twarz | 🎭
+Captcha | Sygnalizacja świetlna | 🚦
+Live na TikToku | Prezenty | 🎁
+Ban | Moderator | 🔨
+Spam | Skrzynka | 📧
+Lag | Ping | 🐢` },
 
   {
     id: 'raperzy', name: 'Polscy raperzy', icon: 'mic', words: `
@@ -858,7 +1703,51 @@ Miuosh | Orkiestra | 🏭
 Schafter | Angielski | 🍽️
 PlanBe | Plan | 🅱️
 Kartky | Melancholia | 🌒
-Kaliber 44 | Psychorap | 🌀` },
+Kaliber 44 | Psychorap | 🌀
+Eldo | Warszawa | 🏙️
+Łona | Szczecin | ⚓
+Ten Typ Mes | Wytwórnia | 🍸
+VNM | Elbląg | 🎤
+Bisz | Bydgoszcz | 🖋️
+Pih | Białystok | 🌲
+Hades | HiFi Banda | 🔥
+Vienio | Molesta | 🎙️
+Fisz | Brat | 👬
+Abradab | Katowice | 🎤
+Joka | Katowice | 🎤
+Rasmentalism | Duet | 👥
+Pro8l3m | Duet | 🕶️
+Dwa Sławy | Radom | 🤡
+Louis Villain | Moda | 👜
+Young Igi | Młody | 🧢
+Szczyl | Młody | 🧢
+Tymek | Śpiew | 🎶
+Tau | Wiara | ✝️
+Zeus | Łódź | ⚡
+Sobota | Szczecin | 📅
+Chada | Ulica | 🧱
+Ero | JWP | 🎤
+WWO | Warszawa | 🎤
+Kubi Producent | Bity | 🎛️
+Sir Mich | Bity | 🎛️
+Pokahontaz | Duet | 👥
+Wdowa | Kobieta | 👩
+Kali | Ulica | 🧱
+Bonus RPK | Warszawa | 🧱
+Slums Attack | Poznań | 🏚️
+Firma | Kraków | 🏢
+Grammatik | Warszawa | 📖
+Trzeci Wymiar | Trio | 👥
+Flexxip | Duet | 👥
+SB Maffija | Wytwórnia | 🏷️
+Asfalt Records | Wytwórnia | 🏷️
+Prosto | Wytwórnia | 🏷️
+QueQuality | Wytwórnia | 🏷️
+Step Records | Wytwórnia | 🏷️
+Hot16Challenge | Akcja charytatywna | 💉
+Hip Hop Kemp | Festiwal | ⛺
+Popkillery | Nagroda | 🏆
+Bitwa freestyle | Improwizacja | 🎤` },
 
   {
     id: 'raphity', name: 'Rapowe hity', icon: 'disc', words: `
@@ -915,7 +1804,45 @@ Scyzoryk | Liroy | 🔪
 Na szczycie | GrubSon | 🏔️
 Plus i minus | Kaliber 44 | ➕
 Głucha noc | Peja | 🌃
-Kochana Polsko | O.S.T.R. | 💌` },
+Kochana Polsko | O.S.T.R. | 💌
+Marmur | Album | 🏛️
+Café Belga | Album | ☕
+Pocztówka z WWA | Lato | 📮
+Jarmark | Album | 🎪
+Europa | Album | 🇪🇺
+Trójkąt warszawski | Kryminał | 🔺
+Umowa o dzieło | Praca | 📄
+Wosk | Album | 🕯️
+1-800-OŚWIECENIE | Telefon | ☎️
+Soma 0,5 mg | Duet | 💊
+Ezoteryka | Album | 🔮
+Romantic Psycho | Album | 🔪
+Egzotyka | Podróże | 🌴
+Młody Matczak | Album | 👦
+Rewolucja romantyczna | Album | 🌹
+Opowieści z Doliny Smoków | Bajka | 🐉
+Chwile ulotne | Klasyk | ⏳
+Kinematografia | Album | 🎞️
+Priorytety | Klasyk | 📋
+Na mocy paktu | Klasyk | 🤝
+Reprezentuję biedę | Klasyk | 🏚️
+Na legalu? | Album | ⚖️
+Tabasko | Ostre | 🌶️
+Skandal | Klasyk | 📰
+Wiedziałem, że tak będzie | Klasyk | 🔮
+Alboom | Lata 90. | 📼
+Bafangoo | Lata 90. | 📼
+Księga Tajemnicza | Klasyk | 📕
+Masz i pomyśl | Klasyk | 🤔
+Teraz pieniądz w cenie | Kasa | 💵
+Noc i dzień | Klasyk | 🌗
+Ukryty w mieście krzyk | Miasto | 🏙️
+Muzyka klasyczna | Album | 🎻
+Muzyka poważna | Album | 🎻
+Takie rzeczy | Album | 📦
+Nowe rzeczy | Album | 📦
+Leci nowy Future | Raper z USA | 🇺🇸
+Tatuaż | Skóra | 🖋️` },
 
   {
     id: 'slang', name: 'Slang i memy', icon: 'smile', words: `
@@ -966,7 +1893,57 @@ Labubu | Breloczek | 🧸
 Matcha | Trawa | 🍵
 67 | Liczba | 🫴
 Śpiulkolot | Spanie | 🛏️
-Januszowanie | Oszczędność | 🩴` },
+Januszowanie | Oszczędność | 🩴
+Yapping | Gadanie | 🗣️
+Cooked | Przegrana | 🍳
+Mewing | Szczęka | 🤫
+Looksmaxxing | Wygląd | 🪞
+Ohio | Dziwne | 🌽
+Fanum tax | Jedzenie | 🍟
+Sus | Podejrzane | 🤨
+Lowkey | Trochę | 🤏
+Bussin | Pyszne | 😋
+No cap | Prawda | 🧢
+Vibe | Klimat | ✨
+Chill | Luz | 😎
+Hype | Ekscytacja | 🚀
+Flex | Popis | 💪
+Drip | Styl | 💧
+Main character | Bohater | 🎬
+Ick | Obrzydzenie | 🤢
+Mid | Średnie | 😐
+Ratio | Komentarze | 📊
+Copium | Wypieranie | 😮‍💨
+Sheesh | Zachwyt | 😮
+Bruh | Załamanie | 🤦
+Tea | Plotki | ☕
+Stan | Fan | 🙋
+Karen | Kierownik | 💇‍♀️
+OK boomer | Pokolenie | 👴
+Gigachad | Szczęka | 🗿
+Wojak | Rysunek | 😐
+Pepe | Zielony | 🐸
+Trollface | Uśmiech | 😏
+This is fine | Pożar | 🔥
+GG | Koniec gry | 🎮
+AFK | Nieobecny | 💤
+Noob | Początkujący | 🔰
+Ziomal | Kumpel | 🤝
+Spoko | W porządku | 👌
+Siema | Powitanie | 👋
+Beka | Śmiech | 😂
+Kozak | Odwaga | 😎
+Ogarniać | Rozumieć | 🧠
+Melanż | Impreza | 🎉
+Kminić | Rozumieć | 🤔
+Hajs | Pieniądze | 💸
+Fura | Samochód | 🚗
+Chata | Dom | 🏠
+Kima | Sen | 💤
+Lans | Popis | 😎
+Ale urwał | Wideo | 🎥
+Mordeczko | Kumpel | 🤝
+Czilera | Luz | 🛋️` },
 
   {
     id: 'hardcore', name: 'Hardcore', icon: 'brain', words: `
@@ -1025,7 +2002,65 @@ Przeznaczenie | Gwiazdy | ⭐
 Alibi | Gdzie byłeś? | 🕰️
 Dylemat | Dwie drogi | 🚋
 Kompromis | Nikt nie jest zadowolony | 🤝
-Satysfakcja | Skreślone | ✅` },
+Satysfakcja | Skreślone | ✅
+Ambicja | Cel | 🎯
+Zazdrość | Uczucie | 💚
+Duma | Uczucie | 🦚
+Wstyd | Uczucie | 🙈
+Samotność | Uczucie | 🏝️
+Wdzięczność | Uczucie | 🙏
+Tęsknota | Uczucie | 💭
+Ciekawość | Pytania | 🧐
+Nuda | Czekanie | 🥱
+Odwaga | Cecha | 🦁
+Zaufanie | Relacja | 🤝
+Lojalność | Relacja | 🐕
+Przebaczenie | Relacja | 🕊️
+Sprawiedliwość | Wartość | ⚖️
+Wolność | Wartość | 🕊️
+Równość | Wartość | 🟰
+Tradycja | Przeszłość | 🏺
+Postęp | Przyszłość | 🚀
+Rewolucja | Zmiana | ✊
+Ewolucja | Zmiana | 🐒
+Kapitalizm | Ustrój | 💰
+Komunizm | Ustrój | ☭
+Monarchia | Ustrój | 👑
+Dyktatura | Ustrój | 🪖
+Propaganda | Media | 📢
+Populizm | Polityka | 🗳️
+Globalizacja | Świat | 🌍
+Konsumpcjonizm | Zakupy | 🛍️
+Minimalizm | Mniej | ⬜
+Perfekcjonizm | Cecha | 📐
+Narcyzm | Cecha | 🪞
+Paranoja | Strach | 👁️
+Hipnoza | Zegarek | 🕰️
+Telepatia | Umysł | 🧠
+Reinkarnacja | Życie | 🔄
+Pamięć | Umysł | 🧠
+Wyobraźnia | Umysł | 🌈
+Mądrość | Wiek | 🦉
+Szczęście | Uczucie | 🍀
+Pech | Los | 🐈‍⬛
+Przypadek | Los | 🎲
+Ryzyko | Decyzja | 🎲
+Inwestycja | Pieniądze | 📈
+Recesja | Gospodarka | 📉
+Podatek | Państwo | 🧾
+Kryzys wieku średniego | Czterdziestka | 🏍️
+Syndrom oszusta | Psychologia | 🎭
+Paradoks Fermiego | Kosmos | 👽
+Dylemat wagonika | Filozofia | 🚋
+Teoria względności | Fizyka | ⏱️
+Czarna dziura | Kosmos | 🕳️
+Wielki Wybuch | Kosmos | 💥
+Ciemna materia | Kosmos | 🌑
+Fotosynteza | Biologia | 🌿
+DNA | Biologia | 🧬
+Mechanika kwantowa | Fizyka | ⚛️
+Symbioza | Biologia | 🤝
+Mimikra | Biologia | 🦎` },
 
   {
     id: 'po22', name: 'Po 22:00', icon: 'moon', off: true, words: `
@@ -1064,7 +2099,43 @@ Izba wytrzeźwień | Rachunek | 🛏️
 Fajka wodna | Węgielek | 💨
 Plaża nudystów | Brak kieszeni | 🩴
 Walentynki | Rezerwacja | 💔
-Kłótnia kochanków | Pogodzenie | 🚪` },
+Kłótnia kochanków | Pogodzenie | 🚪
+Mojito | Mięta | 🌿
+Margarita | Sól | 🧂
+Whisky | Lód | 🧊
+Bimber | Wieś | 🫙
+Nalewka | Dziadek | 🍒
+Flaszka | Stół | 🍾
+Popitka | Sok | 🧃
+Zakąska | Ogórek | 🥒
+Domówka | Sąsiedzi | 🏠
+Cisza nocna | Sąsiedzi | 🚓
+Pijany SMS | Rano | 📱
+Telefon do byłej | Błąd | ☎️
+Urwany film | Rano | 🎞️
+Kac moralny | Wstyd | 🙈
+Kebab o trzeciej | Noc | 🌙
+Taksówka o świcie | Rachunek | 🚕
+Selekcja | Wejście | 🚪
+Loża VIP | Butelka | 🍾
+Body shot | Sól | 🧂
+Speed dating | Zegar | ⏱️
+Flirt | Spojrzenie | 😉
+Pierwsza randka | Stres | 🌹
+Ex na Instagramie | Stalking | 👀
+Prawda czy wyzwanie | Gra | 🎲
+Siedem minut w niebie | Szafa | 🚪
+Twerk | Taniec | 🍑
+Taniec na rurze | Sport | 💃
+Sex shop | Sklep | 🛍️
+Test ciążowy | Kreski | ⏳
+Noc poślubna | Wesele | 💍
+Miesiąc miodowy | Podróż | 🍯
+Romans | Sekret | 🤫
+Zdrada | Sekret | 💔
+Ciche dni | Kłótnia | 🤐
+Tatuaż z imieniem byłej | Żal | 🖋️
+Pocałunek pod jemiołą | Święta | 🌿` },
 ];
 
 function parse(text) {
